@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BelAI | Ваш бизнес на автопилоте</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @font-face {
+        font-family: "Subkultur";
+        src: url("/fonts/Subkultur.otf") format("opentype");
+        font-weight: normal;
+        font-style: normal;
+        font-display: swap;
+      }
+    </style>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Subkultur", "Inter", "sans-serif"],
+            },
+            colors: {
+              "space-indigo": {
+                50: "#c0baba",
+                100: "#a49c9c",
+                200: "#8a8282",
+                300: "#726a6a",
+                400: "#5a5454",
+                500: "#433e3e",
+                600: "#322e2e",
+                700: "#252222",
+                800: "#1a1818",
+                900: "#0f0e0e",
+                950: "#080808"
+              },
+              "lavender-grey": {
+                50: "#f5f2f2",
+                100: "#e8e4e4",
+                200: "#d0c8c8",
+                300: "#b8b0b0",
+                400: "#9e9494",
+                500: "#756e6e",
+                600: "#5a5454",
+                700: "#403b3b",
+                800: "#2a2626",
+                900: "#151313",
+                950: "#0a0909"
+              },
+              "platinum": {
+                50: "#f0eded",
+                100: "#e0dcdc",
+                200: "#c8c0c0",
+                300: "#a89e9e",
+                400: "#8a8080",
+                500: "#6e6464",
+                600: "#544c4c",
+                700: "#3c3636",
+                800: "#282424",
+                900: "#161414",
+                950: "#0e0c0c"
+              },
+              "punch-red": {
+                50: "#fce8e8",
+                100: "#f5a8a8",
+                200: "#f08080",
+                300: "#e85050",
+                400: "#d43030",
+                500: "#b82020",
+                600: "#8b1a1a",
+                700: "#6b1515",
+                800: "#4a1010",
+                900: "#2d0a0a",
+                950: "#1a0505"
+              },
+              "classic-crimson": {
+                50: "#ffe8ee",
+                100: "#ffc0d0",
+                200: "#ff88a8",
+                300: "#ff5580",
+                400: "#ff1a50",
+                500: "#e00038",
+                600: "#b80030",
+                700: "#8b0020",
+                800: "#660018",
+                900: "#33000c",
+                950: "#1a0008"
+              },
+              "carbon-black": {
+                50: "#b0a8a8",
+                100: "#8a8282",
+                200: "#6a6262",
+                300: "#4a4444",
+                400: "#322e2e",
+                500: "#222020",
+                600: "#1a1818",
+                700: "#131111",
+                800: "#0c0b0b",
+                900: "#060505",
+                950: "#030202"
+              },
+              "bright-snow": {
+                50: "#ffffff",
+                100: "#faf8f8",
+                200: "#f5f2f2",
+                300: "#ece8e8",
+                400: "#e0dcdc",
+                500: "#d0c8c8",
+                600: "#b8b0b0",
+                700: "#9e9494",
+                800: "#8a8282",
+                900: "#6a6262",
+                950: "#4a4444"
+              },
+              "iron-grey": {
+                50: "#e8e4e4",
+                100: "#d0c8c8",
+                200: "#b0a8a8",
+                300: "#908888",
+                400: "#706868",
+                500: "#585050",
+                600: "#403a3a",
+                700: "#2e2a2a",
+                800: "#1e1c1c",
+                900: "#121010",
+                950: "#0a0909"
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: linear-gradient(180deg, #080808 0%, #0a0505 30%, #0c0808 60%, #080808 100%);
+        background-attachment: fixed;
+        color: #f5f2f2;
+        min-height: 100vh;
+      }
+      section {
+        scroll-margin-top: 100px;
+        background: transparent !important;
+      }
+      .gradient-text {
+        background: linear-gradient(to right, #e85050, #d43030);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .glass-card {
+        background: rgba(15, 14, 14, 0.6);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      ::selection {
+        background-color: rgba(184, 32, 32, 0.3);
+        color: #fff;
+      }
+      /* unified bg - remove section borders */
+      [class*="border-t"], [class*="border-b"] {
+        border-color: rgba(255,255,255,0.04) !important;
+      }
+    </style>
+
+  <script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.4",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
+    "react/": "https://esm.sh/react@^19.2.4/",
+    "lucide-react": "https://esm.sh/lucide-react@^0.563.0",
+    "framer-motion": "https://esm.sh/framer-motion@^12.34.0",
+    "vite": "https://esm.sh/vite@^7.3.1",
+    "@vitejs/plugin-react": "https://esm.sh/@vitejs/plugin-react@^5.1.4"
+  }
+}
+</script>
+  <script type="module" crossorigin src="/assets/index-BNew14-.js"></script>
+</head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
