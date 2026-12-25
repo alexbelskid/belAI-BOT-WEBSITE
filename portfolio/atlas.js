@@ -15,7 +15,7 @@ function login(){
  const b=await crypto.subtle.importKey('raw',new TextEncoder().encode($('input').value.trim()),'PBKDF2',false,['deriveKey'])
  key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:Uint8Array.from(meta[0].match(/../g),h=>parseInt(h,16)),iterations:600000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['decrypt'])
  items=JSON.parse(new TextDecoder().decode(await read(meta[1])))
- $('#gate').textContent='Выйти';$('#gate').href='/';$('#gate').onclick=e=>{e.preventDefault();location.replace('/');location.reload()}
+ $('#gate').textContent='Выйти';$('#gate').href='/';$('#gate').onclick=e=>{e.preventDefault();history.replaceState(null,'','/');location.reload()}
  catalog();route()
  }catch(e){key=null;$('#err').textContent=e.name==='OperationError'?'Не удалось расшифровать архив. Проверьте пароль.':'Ошибка загрузки. Попробуйте ещё раз.'}
  }
