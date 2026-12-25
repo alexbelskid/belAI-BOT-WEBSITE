@@ -16,7 +16,7 @@ function login(){
  key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:Uint8Array.from(meta[0].match(/../g),h=>parseInt(h,16)),iterations:600000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['decrypt'])
  items=JSON.parse(new TextDecoder().decode(await read(meta[1])))
  $('#gate').textContent='Выйти';$('#gate').href='/';$('#gate').onclick=e=>{e.preventDefault();location.replace('/');location.reload()}
- catalog()
+ catalog();route()
  }catch(e){key=null;$('#err').textContent=e.name==='OperationError'?'Не удалось расшифровать архив. Проверьте пароль.':'Ошибка загрузки. Попробуйте ещё раз.'}
  }
 }
@@ -43,7 +43,7 @@ function card(o){
  clearView();$('#label').textContent=o.g
  $('article').innerHTML='<h2>'+esc(o.t)+'</h2><p>'+esc(o.d)+'</p>'
  if(!key){
- $('article').innerHTML+='<p><small>Материалы проекта · '+esc(o.formats.join(' / '))+'</small></p><div class="row">'+o.links.map(([u,t])=>'<a class="btn primary" target="_blank" rel="noopener noreferrer" href="'+u+'">'+t+' ↗</a>').join('')+(!o.links.length&&!o.slides?'<a class="btn" href="#archive">Материалы под паролем</a>':'')+'</div>'
+ $('article').innerHTML+='<p><small>Материалы проекта · '+esc(o.formats.join(' / '))+'</small></p><div class="row">'+o.links.map(([u,t])=>'<a class="btn primary" target="_blank" rel="noopener noreferrer" href="'+u+'">'+t+' ↗</a>').join('')+(!o.links.length&&!o.slides?'<a class="btn" href="#archive/'+o.id+'">Материалы под паролем</a>':'')+'</div>'
  view.innerHTML=(o.slides||[]).map((u,i)=>'<img loading="lazy" src="'+u+'" alt="Слайд '+(i+1)+'">').join('')
  }else{
  $('article').innerHTML+='<select id="files">'+o.f.map((f,i)=>'<option>'+ (i+1)+'. '+esc(f.name)+'</option>').join('')+'</select>'
