@@ -1,0 +1,1373 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudAI — Investor Deck</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070b12;
+      --bg-soft: #0f1522;
+      --bg-panel: #121a29;
+      --surface: rgba(255,255,255,0.04);
+      --surface-strong: rgba(255,255,255,0.06);
+      --border: rgba(255,255,255,0.09);
+      --border-soft: rgba(255,255,255,0.06);
+      --text: #f5f7fb;
+      --muted: #9ca8bc;
+      --muted-2: #6e7b90;
+      --ink: #111827;
+      --paper: #f3f6fb;
+      --paper-2: #ffffff;
+      --paper-line: #dbe3ef;
+      --blue: #6b7cff;
+      --blue-2: #4f8cff;
+      --teal: #22c7a7;
+      --violet: #8c6bff;
+      --amber: #f6a751;
+      --rose: #ef5da8;
+      --shadow-dark: 0 24px 80px rgba(0,0,0,.35);
+      --shadow-light: 0 18px 48px rgba(17,24,39,.08);
+      --slide-w: 1920px;
+      --slide-h: 1080px;
+      --radius: 28px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top, #111b2f 0%, #090d15 48%, #05070b 100%);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow: hidden;
+    }
+
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 100vh;
+      gap: 18px;
+      padding: 18px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 14px;
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      background: rgba(8,10,14,.64);
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      box-shadow: 0 10px 30px rgba(107,124,255,.28);
+      flex: 0 0 auto;
+    }
+
+    .brand-meta {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .kbdhint, .counter {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: rgba(255,255,255,.03);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      border-radius: 12px;
+      height: 42px;
+      min-width: 42px;
+      padding: 0 14px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .18s ease;
+    }
+
+    .btn:hover { background: rgba(255,255,255,.08); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .viewport {
+      display: grid;
+      place-items: center;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .deck-wrap {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .deck-scale {
+      width: var(--slide-w);
+      height: var(--slide-h);
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: top left;
+      will-change: transform;
+    }
+
+    .slide {
+      position: relative;
+      width: var(--slide-w);
+      height: var(--slide-h);
+      overflow: hidden;
+      border-radius: 30px;
+      box-shadow: var(--shadow-dark);
+      display: none;
+    }
+
+    .slide.active { display: block; }
+
+    .slide.dark {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0)),
+        radial-gradient(circle at 15% 15%, rgba(107,124,255,.16), transparent 32%),
+        radial-gradient(circle at 80% 18%, rgba(34,199,167,.10), transparent 30%),
+        linear-gradient(160deg, #080c13 0%, #0b1019 55%, #090d15 100%);
+      color: var(--text);
+    }
+
+    .slide.light {
+      background:
+        radial-gradient(circle at 90% 10%, rgba(107,124,255,.09), transparent 25%),
+        radial-gradient(circle at 20% 80%, rgba(34,199,167,.08), transparent 26%),
+        linear-gradient(180deg, #f7f9fd 0%, #eff4fb 100%);
+      color: var(--ink);
+      box-shadow: 0 24px 80px rgba(10,14,20,.18);
+    }
+
+    .noise, .grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .grid {
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 120px 120px;
+      mask-image: linear-gradient(180deg, rgba(0,0,0,.28), transparent 62%);
+    }
+
+    .light .grid {
+      background-image:
+        linear-gradient(rgba(17,24,39,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(17,24,39,0.03) 1px, transparent 1px);
+      mask-image: linear-gradient(180deg, rgba(0,0,0,.11), transparent 62%);
+    }
+
+    .content {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      width: 100%;
+      padding: 62px 64px 50px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      align-self: flex-start;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #fff;
+      background: linear-gradient(135deg, rgba(107,124,255,.95), rgba(140,107,255,.92));
+      box-shadow: 0 12px 28px rgba(107,124,255,.22);
+    }
+
+    .eyebrow.ghost {
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border-soft);
+      color: var(--muted);
+      box-shadow: none;
+    }
+
+    .light .eyebrow.ghost {
+      background: rgba(17,24,39,.04);
+      border-color: rgba(17,24,39,.08);
+      color: var(--muted-2);
+    }
+
+    .title {
+      margin: 18px 0 0;
+      font-size: 82px;
+      line-height: 0.94;
+      letter-spacing: -0.06em;
+      font-weight: 800;
+      max-width: 1200px;
+      text-wrap: pretty;
+    }
+
+    .title.medium { font-size: 76px; }
+    .title.small { font-size: 64px; }
+    .title.xl { font-size: 96px; }
+
+    .subtitle {
+      margin-top: 20px;
+      max-width: 980px;
+      font-size: 29px;
+      line-height: 1.38;
+      color: var(--muted);
+      text-wrap: pretty;
+    }
+
+    .dark .subtitle { color: #b4c0d3; }
+    .light .subtitle { color: #627086; }
+
+    .hero-grid {
+      margin-top: 42px;
+      display: grid;
+      grid-template-columns: 1.18fr .92fr;
+      gap: 28px;
+      align-items: stretch;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .panel {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.045);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.03);
+    }
+
+    .light .panel {
+      background: rgba(255,255,255,.86);
+      border-color: rgba(17,24,39,.08);
+      box-shadow: var(--shadow-light);
+    }
+
+    .panel-inner { padding: 34px; height: 100%; }
+
+    .hero-copy .panel-inner {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .hero-lines {
+      display: grid;
+      gap: 14px;
+    }
+
+    .hero-line {
+      font-size: 35px;
+      line-height: 1.08;
+      color: var(--paper);
+      letter-spacing: -0.04em;
+      font-weight: 600;
+      max-width: 720px;
+    }
+
+    .hero-line.muted { color: #b7c4d8; font-size: 25px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.3; }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 14px;
+    }
+
+    .stat-card {
+      padding: 24px 24px 20px;
+      border-radius: 22px;
+      border: 1px solid var(--border-soft);
+      background: rgba(255,255,255,.03);
+    }
+
+    .light .stat-card {
+      background: rgba(17,24,39,.025);
+      border-color: rgba(17,24,39,.06);
+    }
+
+    .stat-num {
+      font-size: 60px;
+      line-height: .95;
+      font-weight: 800;
+      letter-spacing: -.08em;
+      color: var(--text);
+    }
+
+    .light .stat-num { color: var(--ink); }
+
+    .stat-label {
+      margin-top: 12px;
+      font-size: 17px;
+      line-height: 1.38;
+      color: #aeb9ca;
+    }
+
+    .hero-product {
+      background:
+        radial-gradient(circle at 18% 20%, rgba(107,124,255,.18), transparent 30%),
+        radial-gradient(circle at 86% 18%, rgba(34,199,167,.13), transparent 28%),
+        linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      display: grid;
+      align-items: center;
+    }
+
+    .workflow-stack {
+      display: grid;
+      gap: 12px;
+      align-content: center;
+      justify-items: stretch;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    .workflow-step {
+      display: grid;
+      grid-template-columns: 82px 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding: 17px 20px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.045);
+      border: 1px solid rgba(255,255,255,.07);
+      backdrop-filter: blur(8px);
+    }
+
+    .workflow-index {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+
+    .workflow-text {
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: -.03em;
+      color: var(--text);
+    }
+
+    .workflow-arrow {
+      font-size: 24px;
+      color: var(--blue-2);
+      opacity: .7;
+    }
+
+    .section-grid {
+      margin-top: 42px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .list-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .row-card {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 16px;
+      align-items: center;
+      padding: 24px 24px;
+      border-radius: 24px;
+      border: 1px solid var(--border-soft);
+      background: rgba(255,255,255,.03);
+    }
+
+    .light .row-card {
+      background: rgba(255,255,255,.8);
+      border-color: rgba(17,24,39,.07);
+      box-shadow: 0 10px 28px rgba(17,24,39,.05);
+    }
+
+    .row-tag {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--blue-2);
+      letter-spacing: -.02em;
+    }
+
+    .light .row-tag { color: var(--blue); }
+
+    .row-title {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -.04em;
+      color: var(--text);
+    }
+
+    .light .row-title { color: var(--ink); }
+
+    .row-sub {
+      margin-top: 6px;
+      font-size: 18px;
+      color: #8d9ab0;
+      line-height: 1.46;
+    }
+
+    .big-quote {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+      padding: 22px 0 0;
+    }
+
+    .quote-text {
+      font-size: 72px;
+      line-height: 0.95;
+      letter-spacing: -.06em;
+      font-weight: 800;
+      color: var(--text);
+      text-wrap: pretty;
+      max-width: 1260px;
+    }
+
+    .light .quote-text { color: var(--ink); }
+
+    .quote-sub {
+      font-size: 31px;
+      line-height: 1.28;
+      color: #afbdd1;
+      max-width: 1120px;
+      text-wrap: pretty;
+    }
+
+    .grid-3, .grid-4, .grid-5 {
+      display: grid;
+      gap: 18px;
+    }
+
+    .grid-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+    .grid-5 { grid-template-columns: repeat(5, minmax(0,1fr)); }
+
+    .mini-card {
+      padding: 24px 22px;
+      border-radius: 24px;
+      border: 1px solid var(--border-soft);
+      background: rgba(255,255,255,.04);
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .light .mini-card {
+      background: rgba(255,255,255,.88);
+      border-color: rgba(17,24,39,.08);
+      box-shadow: var(--shadow-light);
+    }
+
+    .mini-index {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .mini-title {
+      font-size: 34px;
+      line-height: 1.02;
+      letter-spacing: -.05em;
+      font-weight: 700;
+      color: var(--text);
+      text-wrap: pretty;
+    }
+
+    .light .mini-title { color: var(--ink); }
+
+    .mini-copy {
+      font-size: 19px;
+      line-height: 1.4;
+      color: #92a0b4;
+    }
+
+    .accent-line {
+      height: 4px;
+      width: 84px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue), var(--violet));
+      opacity: .95;
+    }
+
+    .proof-grid {
+      margin-top: 42px;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 22px;
+      flex: 1;
+    }
+
+    .big-number-card {
+      padding: 34px 30px;
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .big-number {
+      font-size: 148px;
+      line-height: .84;
+      letter-spacing: -.09em;
+      font-weight: 800;
+      color: var(--teal);
+    }
+
+    .big-label {
+      margin-top: 12px;
+      font-size: 28px;
+      line-height: 1.08;
+      font-weight: 700;
+      letter-spacing: -.04em;
+      color: var(--text);
+      text-wrap: pretty;
+    }
+
+    .big-foot {
+      margin-top: 16px;
+      font-size: 16px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .proof-stack {
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .proof-item {
+      display: grid;
+      grid-template-columns: 66px 1fr;
+      gap: 18px;
+      padding: 22px 24px;
+      border-radius: 24px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border-soft);
+    }
+
+    .proof-num {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--blue-2);
+    }
+
+    .proof-title {
+      font-size: 29px;
+      line-height: 1.1;
+      font-weight: 700;
+      letter-spacing: -.04em;
+      color: var(--text);
+    }
+
+    .proof-copy {
+      margin-top: 8px;
+      font-size: 19px;
+      line-height: 1.4;
+      color: #96a4b8;
+    }
+
+    .timeline {
+      margin-top: 40px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 20px;
+      align-items: start;
+      padding: 20px 22px;
+      border-radius: 24px;
+      background: rgba(255,255,255,.035);
+      border: 1px solid var(--border-soft);
+    }
+
+    .light .timeline-row {
+      background: rgba(255,255,255,.88);
+      border-color: rgba(17,24,39,.08);
+      box-shadow: var(--shadow-light);
+    }
+
+    .timeline-num {
+      font-size: 26px;
+      line-height: 1;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -.05em;
+    }
+
+    .light .timeline-num { color: var(--ink); }
+
+    .timeline-title {
+      font-size: 31px;
+      line-height: 1.1;
+      font-weight: 700;
+      letter-spacing: -.04em;
+      color: var(--text);
+    }
+
+    .light .timeline-title { color: var(--ink); }
+
+    .timeline-copy {
+      margin-top: 8px;
+      font-size: 19px;
+      line-height: 1.4;
+      color: #95a2b6;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .chip {
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -.02em;
+    }
+
+    .light .chip {
+      background: rgba(17,24,39,.03);
+      border-color: rgba(17,24,39,.06);
+      color: var(--muted-2);
+    }
+
+    .footer-note {
+      margin-top: auto;
+      font-size: 21px;
+      line-height: 1.36;
+      color: #aab7c9;
+      max-width: 1180px;
+    }
+
+    .statement-slide {
+      display: grid;
+      grid-template-columns: 1.06fr .94fr;
+      gap: 22px;
+      align-items: stretch;
+      flex: 1;
+      min-height: 0;
+      margin-top: 28px;
+    }
+
+    .statement-main {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+      min-height: 0;
+    }
+
+    .statement-side {
+      display: grid;
+      gap: 14px;
+      grid-auto-rows: 1fr;
+      align-content: stretch;
+    }
+
+    .insight-card {
+      padding: 28px 26px;
+      border-radius: 24px;
+      background: rgba(255,255,255,.045);
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.03);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .insight-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 10px;
+    }
+
+    .insight-title {
+      font-size: 34px;
+      line-height: 1.02;
+      letter-spacing: -.05em;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .insight-copy {
+      margin-top: 10px;
+      font-size: 19px;
+      line-height: 1.38;
+      color: #98a5b9;
+    }
+
+    .flow-visual {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .flow-node {
+      display: grid;
+      grid-template-columns: 96px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 18px 20px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.032);
+      border: 1px solid rgba(255,255,255,.07);
+    }
+
+    .flow-node-tag {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--blue-2);
+    }
+
+    .flow-node-title {
+      font-size: 24px;
+      line-height: 1.04;
+      letter-spacing: -.04em;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .flow-node-arrow {
+      font-size: 22px;
+      color: #7f93ff;
+      opacity: .9;
+    }
+
+    .statement-band {
+      padding: 22px 24px;
+      border-radius: 24px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .statement-band-kicker {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+
+    .statement-band-copy {
+      font-size: 22px;
+      line-height: 1.22;
+      letter-spacing: -.03em;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .slide-num {
+      position: absolute;
+      right: 92px;
+      bottom: 54px;
+      font-size: 13px;
+      color: var(--muted-2);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      z-index: 3;
+    }
+
+    .dark .slide-num { color: rgba(255,255,255,.34); }
+    .light .slide-num { color: rgba(17,24,39,.32); }
+
+    .bottombar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: center;
+      padding-bottom: 2px;
+    }
+
+    .progress {
+      width: min(860px, calc(100vw - 140px));
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--teal));
+      transition: width .2s ease;
+    }
+
+    @media (max-width: 980px) {
+      .app { padding: 10px; gap: 10px; }
+      .topbar { padding: 10px; }
+      .kbdhint { display: none; }
+      .controls { gap: 8px; }
+      .btn { height: 40px; min-width: 40px; padding: 0 12px; }
+      .progress { width: calc(100vw - 32px); }
+    }
+
+    @media print {
+      body { background: #fff; overflow: visible; }
+      .topbar, .bottombar { display: none !important; }
+      .app { padding: 0; }
+      .viewport, .deck-wrap { display: block; height: auto; overflow: visible; }
+      .deck-scale { transform: none !important; }
+      .slide {
+        display: block !important;
+        width: 1920px;
+        height: 1080px;
+        page-break-after: always;
+        break-after: page;
+        margin: 0 auto;
+        box-shadow: none;
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge"></div>
+        <div class="brand-meta">
+          <div class="brand-title">StudAI — Investor Deck</div>
+          <div class="brand-sub">HTML-версия в premium стиле: Apple clarity × Linear polish × Stripe proof</div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="kbdhint">← → / Space / PgUp PgDn</div>
+        <div class="counter" id="counter">1 / 14</div>
+        <button class="btn" id="prevBtn" aria-label="Предыдущий слайд">←</button>
+        <button class="btn" id="nextBtn" aria-label="Следующий слайд">→</button>
+      </div>
+    </header>
+
+    <main class="viewport">
+      <div class="deck-wrap">
+        <div class="deck-scale" id="deckScale">
+
+          <section class="slide dark active" data-title="Cover">
+            <div class="grid"></div>
+            <div class="content">
+              <div class="eyebrow">Private beta</div>
+              <h1 class="title xl">StudAI</h1>
+              <div class="subtitle">AI-система обучения в Telegram, которая превращает учебные материалы в персональный workflow, практику и прогресс.</div>
+              <div class="hero-grid">
+                <div class="panel hero-copy">
+                  <div class="panel-inner">
+                    <div class="hero-lines">
+                      <div class="hero-line">Не ещё один AI-чат для студентов.</div>
+                      <div class="hero-line">Продукт, который собирает учебный процесс в один ежедневный интерфейс.</div>
+                      <div class="hero-line muted">Чат, документы, изображения, презентации и следующая учебная задача — в одном потоке поведения.</div>
+                    </div>
+                    <div class="stats-row">
+                      <div class="stat-card">
+                        <div class="stat-num">40</div>
+                        <div class="stat-label">первых пользователей до публичного запуска</div>
+                      </div>
+                      <div class="stat-card">
+                        <div class="stat-num">1</div>
+                        <div class="stat-label">единый Telegram-native интерфейс</div>
+                      </div>
+                      <div class="stat-card">
+                        <div class="stat-num">∞</div>
+                        <div class="stat-label">пространство для новых учебных workflow</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="panel hero-product">
+                  <div class="panel-inner">
+                    <div class="workflow-stack">
+                      <div class="workflow-step"><div class="workflow-index">step 1</div><div class="workflow-text">Материалы</div><div class="workflow-arrow">→</div></div>
+                      <div class="workflow-step"><div class="workflow-index">step 2</div><div class="workflow-text">Контекст задачи</div><div class="workflow-arrow">→</div></div>
+                      <div class="workflow-step"><div class="workflow-index">step 3</div><div class="workflow-text">План действий</div><div class="workflow-arrow">→</div></div>
+                      <div class="workflow-step"><div class="workflow-index">step 4</div><div class="workflow-text">Практика</div><div class="workflow-arrow">→</div></div>
+                      <div class="workflow-step"><div class="workflow-index">step 5</div><div class="workflow-text">Прогресс</div><div class="workflow-arrow">✓</div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="slide-num">01 / 14</div>
+          </section>
+
+          <section class="slide dark" data-title="Problem divider">
+            <div class="grid"></div>
+            <div class="content">
+              <div class="eyebrow ghost">The real problem</div>
+              <div class="statement-slide">
+                <div class="statement-main">
+                  <div>
+                    <div class="quote-text">Контента уже достаточно.<br>Результата — нет.</div>
+                    <div class="quote-sub" style="margin-top:24px;">Проблема студентов не в доступе к информации. Проблема в том, что учеба распадается на инструменты, вкладки и случайные AI-ответы вместо одного управляемого learning loop.</div>
+                  </div>
+                  <div class="statement-band">
+                    <div class="statement-band-kicker">core insight</div>
+                    <div class="statement-band-copy">Главный дефицит рынка — не информация, а продукт, который удерживает пользователя внутри одного непрерывного учебного пути.</div>
+                  </div>
+                  <div class="chips">
+                    <div class="chip">content is abundant</div>
+                    <div class="chip">workflow is broken</div>
+                    <div class="chip">progress is fragmented</div>
+                  </div>
+                </div>
+                <div class="statement-side">
+                  <div class="insight-card">
+                    <div class="insight-label">symptom</div>
+                    <div class="insight-title">Студент тратит энергию на переключения, а не на прогресс</div>
+                    <div class="insight-copy">Каждый новый инструмент решает только один фрагмент задачи. Никто не собирает путь целиком.</div>
+                  </div>
+                  <div class="insight-card">
+                    <div class="insight-label">consequence</div>
+                    <div class="insight-title">Много ответов — мало повторяемого результата</div>
+                    <div class="insight-copy">Нет continuous loop: понять → закрепить → оформить → вернуться к следующему шагу.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="slide-num">02 / 14</div>
+          </section>
+
+          <section class="slide light" data-title="Fragmented workflow">
+            <div class="grid"></div>
+            <div class="content">
+              <div class="eyebrow ghost">Fragmented workflow</div>
+              <h2 class="title medium">Учебный процесс фрагментирован</h2>
+              <div class="subtitle">Студент двигается между разрозненными инструментами, а не внутри одного сценария, который ведет к результату.</div>
+              <div class="section-grid">
+                <div class="list-panel">
+                  <div class="stack">
+                    <div class="row-card"><div class="row-tag">Чат</div><div><div class="row-title">Вопросы и объяснения</div><div class="row-sub">Отдельный слой взаимодействия без связки с остальными учебными действиями.</div></div></div>
+                    <div class="row-card"><div class="row-tag">Файлы</div><div><div class="row-title">PDF, конспекты, скриншоты</div><div class="row-sub">Материалы живут отдельно от пути, по которому студент реально учится.</div></div></div>
+                    <div class="row-card"><div class="row-tag">Визуал</div><div><div class="row-title">Изображения и генерация</div><div class="row-sub">Полезно как функция, но не как часть целостного учебного workflow.</div></div></div>
+                    <div class="row-card"><div class="row-tag">Презентации</div><div><div class="row-title">Оформление и структура</div><div class="row-sub">Последний шаг тоже вынесен в отдельный инструмент и не связан с учебным контекстом.</div></div></div>
+                  </div>
+                </div>
+                <div class="panel big-quote">
+                  <div>
+                    <div class="quote-text">Много ответов.<br>Мало управляемого прогресса.</div>
+                    <div class="quote-sub" style="margin-top:22px;">Итог для пользователя — высокий friction, лишние переключения и слабый переход от интереса к регулярному использованию продукта.</div>
+                  </div>
+                  <div class="chips">
+                    <div class="chip">high friction</div>
+                    <div class="chip">tool switching</div>
+                    <div class="chip">low continuity</div>
+                    <div class="chip">no learning loop</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="slide-num">03 / 14</div>
+          </section>
+
+          <section class="slide light" data-title="Why tools fail">
+            <div class="grid"></div>
+            <div class="content">
+              <div class="eyebrow ghost">Current solutions</div>
+              <h2 class="title medium">Рынок полон частичных решений</h2>
+              <div class="subtitle">Существующие инструменты решают отдельные фрагменты задачи, но не собирают end-to-end учебный процесс.</div>
+              <div class="grid-3" style="margin-top:64px; flex:1; align-items:stretch;">
+                <div class="mini-card">
+                  <div>
+                    <div class="mini-index">chat</div>
+                    <div class="mini-title">ChatGPT</div>
+                    <div class="accent-line" style="margin-top:18px;"></div>
+                  </div>
+                  <div>
+                    <div class="mini-copy"><strong>Сильная сторона:</strong> отвечает на вопрос здесь и сейчас.</div>
+                    <div class="mini-copy" style="margin-top:14px;"><strong>Ограничение:</strong> не ведет пользователя по структуре обучения и не возвращает к следующему шагу.</div>
+                  </div>
+                </div>
+                <div class="mini-card">
+                  <div>
+                    <div class="mini-index">storage</div>
+                    <div class="mini-title">Notion / Docs</div>
+                    <div class="accent-line" style="margin-top:18px; background:linear-gradient(90deg,var(--teal),var(--blue));"></div>
+                  </div>
+                  <div>
+                    <div class="mini-copy"><strong>Сильная сторона:</strong> хранят материалы и заметки.</div>
+                    <div class="mini-copy" style="margin-top:14px;"><strong>Ограничение:</strong> не превращают их в управляемый учебный workflow.</div>
+                  </div>
+                </div>
+                <div class="mini-card">
+                  <div>
+                    <div class="mini-index">drill</div>
+                    <div class="mini-title">Quizlet и аналоги</div>
+                    <div class="accent-line" style="margin-top:18px; background:linear-gradient(90deg,var(--violet),var(--rose));"></div>
+                  </div>
+                  <div>
+                    <div class="mini-copy"><strong>Сильная сторона:</strong> тренируют отдельный формат памяти.</div>
+                    <div class="mini-copy" style="margin-top:14px;"><strong>Ограничение:</strong> не связывают материалы, объяснение, практику и output в один путь.</div>
+                  </div>
+                </div>
+              </div>
+              <div class="footer-note">Сегодня есть ответы, хранилища и утилиты. Нет AI-системы, которая собирает учебу в один ежедневный workflow.</div>
+            </div>
+            <div class="slide-num">04 / 14</div>
+          </section>
+
+          <section class="slide dark" data-title="Thesis divider">
+            <div class="grid"></div>
+            <div class="content">
+              <div class="eyebrow ghost">Product thesis</div>
+              <div class="statement-slide">
+                <div class="statement-main">
+                  <div>
+                    <div class="quote-text">Учебе нужен workflow,<br>а не просто ответы.</div>
+                    <div class="quote-sub" style="margin-top:24px;">StudAI собирает учебный процесс внутри Telegram: получает материалы, понимает задачу, предлагает следующий шаг и возвращает пользователя к прогрессу.</div>
+                  </div>
+                  <div class="statement-band">
+                    <div class="statement-band-kicker">product claim</div>
+                    <div class="statement-band-copy">StudAI превращает Telegram из места разовых AI-запросов в среду, где обучение становится repeatable behavior.</div>
+                  </div>
+                  <div class="footer-note" style="margin-top:0;">Мы строим не “ещё одного AI-ассистента”, а AI-native слой, который делает учебу непрерывным процессом, а не набором случайных запросов.</div>
+                </div>
+                <div class="statement-side">
+                  <div class="insight-card">
+                    <div class="insight-label">product logic</div>
+                    <div class="insight-title">Telegram — это не канал доставки. Это сам интерфейс привычки.</div>
+                    <div class="insight-copy">За счет этого продукт сокращает friction и быстрее становится частью ежедневного поведения студента.</div>
+                  </div>
+                  <div class="insight-card">
+                    <div class="insight-label">workflow</div>
+                    <div class="flow-visual">
+                      <div class="flow-node"><div class="flow-node-tag">input</div><div class="flow-node-title">Материалы и задачи</div><div class="flow-node-arrow">→</div></div>
+                      <div class="flow-node"><div class="flow-node-tag">reason</div><div class="flow-node-title">Понимание контекста</div><div class="flow-node-arrow">→</div></div>
+                      <div class="flow-node"><div class="flow-node-tag">action</div><div class="flow-node-title">Следующий шаг пользователя</div><div class="flow-node-arrow">→</div></div>
+                      <div class="flow-node"><div class="flow-node-tag">loop</div><div class="flow-node-title">Повторяемый прогресс</div><div class="flow-node-arrow">✓</div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="slide-num">05 / 14</div>
+          </section>
+
+          <section class="slide dark" data-title="Workflow">
+            <div class="grid"></div>
+            <div class="content">
+              <div class="eyebrow ghost">Core workflow</div>
+              <h2 class="title medium">Не feature list. А управляемый путь.</h2>
+              <div class="subtitle">Побеждает не еще один AI-бот, а система, которая превращает хаос учебных задач в повторяемый learning loop.</div>
+              <div class="grid-5" style="margin-top:58px; flex:1; align-items:stretch;">
+                <div class="mini-card"><div><div class="mini-index">01</div><div class="mini-title">Получает материалы</div></div><div class="mini-copy">Текст, фото, файлы, фрагменты заданий и вопросы входят в один поток взаимодействия.</div></div>
+                <div class="mini-card"><div><div class="mini-index">02</div><div class="mini-title">Понимает контекст</div></div><div class="mini-copy">Продукт считывает, что именно нужно пользователю: объяснение, структура, output или следующий шаг.</div></div>
+                <div class="mini-card"><div><div class="mini-index">03</div><div class="mini-title">Собирает план</div></div><div class="mini-copy">Вместо разрозненных ответов пользователь получает управляемую последовательность действий.</div></div>
+                <div class="mini-card"><div><div class="mini-index">04</div><div class="mini-title">Помогает практиковаться</div></div><div class="mini-copy">Чат, визуал, документы и презентации работают как части одного учебного сценария.</div></div>
+                <div class="mini-card"><div><div class="mini-index">05</div><div class="mini-title">Возвращает к прогрессу</div></div><div class="mini-copy">От единичного запроса продукт переходит к повторяемому использованию и большему удержанию.</div></div>
+              </div>
+              <div class="footer-note">StudAI переводит пользователя из режима “спросил у AI” в режим “двигаюсь по управляемому учебному пути”.</div>
+            </div>
+            <div class="slide-num">06 / 14</div>
+          </section>
+
+          <section class="slide light" data-title="User journey">
+            <div class="grid"></div>
+            <div class="content">
+              <div class="eyebrow ghost">One strong use case</div>
+              <h2 class="title medium">Один сценарий объясняет ценность лучше, чем десять функций</h2>
+              <div class="subtitle">Продукт побеждает тогда, когда пользователь проходит путь от хаоса к результату внутри одного интерфейса.</div>
+              <div class="timeline" style="flex:1; margin-top:56px;">
+                <div class="timeline-row"><div class="timeline-num">01</div><div><div class="timeline-title">Перед экзаменом студент загружает конспекты, фото, файлы и вопросы</div><div class="timeline-copy">StudAI принимает мультимодальный вход без необходимости собирать это вручную по разным сервисам.</div></div></div>
+                <div class="timeline-row"><div class="timeline-num">02</div><div><div class="timeline-title">Продукт превращает вход в следующий понятный шаг</div><div class="timeline-copy">Пользователь получает не просто ответ, а структуру действий: что понять, что сделать, что повторить и что оформить.</div></div></div>
+                <div class="timeline-row"><div class="timeline-num">03</div><div><div class="timeline-title">Внутри того же интерфейса он практикуется и собирает output</div><div class="timeline-copy">Чат, визуал, документы и презентации становятся не отдельными фичами, а продолжением одного сценария.</div></div></div>
+                <div class="timeline-row"><div class="timeline-num">04</div><div><div class="timeline-title">На выходе — не “AI дал ответ”, а более быстрый путь к реальному учебному результату</div><div class="timeline-copy">Именно это создает основания для повторного использования и более сильного retention.</div></div></div>
+              </div>
+            </div>
+            <div class="slide-num">07 / 14</div>
+          </section>
+
+          <section class="slide light" data-title="Why now">
+            <div class="grid"></div>
+            <div class="content">
+              <div class="eyebrow ghost">Why now</div>
+              <h2 class="title medium">Это не просто “рынок AI растет”</h2>
+              <div class="subtitle">Пользовательское поведение уже изменилось. Теперь появился шанс построить продуктовый слой поверх этого поведения.</div>
+              <div class="stack" style="margin-top:58px; flex:1;">
+                <div class="row-card"><div class="row-tag">01</div><div><div class="row-title">AI уже стал ежедневным поведением студентов</div><div class="row-sub">Важно уже не “дать доступ к AI”, а встроить его в repeatable workflow.</div></div></div>
+                <div class="row-card"><div class="row-tag">02</div><div><div class="row-title">Telegram уже является daily-use интерфейсом</div><div class="row-sub">Побеждает продукт, который приходит в привычную среду, а не заставляет создавать новую привычку с нуля.</div></div></div>
+                <div class="row-card"><div class="row-tag">03</div><div><div class="row-title">Качество LLM уже достаточно высоко для практической учебной помощи</div><div class="row-sub">Теперь ценность смещается с “модель умеет отвечать” на “продукт умеет вести пользователя”.</div></div></div>
+                <div class="row-card"><div class="row-tag">04</div><div><div class="row-title">Мультимодальность и персонализация стали достаточно дешевыми</div><div class="row-sub">Это открывает дорогу не для инструмента, а для категории AI-native learning workflows.</div></div></div>
+              </div>
+            </div>
+            <div class="slide-num">08 / 14</div>
+          </section>
+
+          <section class="slide dark" data-title="Traction">
+            <div class="grid"></div>
+            <div class="content">
+              <div class="eyebrow ghost">Early traction</div>
+              <h2 class="title medium">Не широкая дистрибуция. Сильный ранний сигнал.</h2>
+              <div class="subtitle">Мы не продаем масштаб раньше времени. Мы показываем, что продукт уже получил первых пользователей до публичного запуска.</div>
+              <div class="proof-grid">
+                <div class="big-number-card">
+                  <div class="big-number">40</div>
+                  <div class="big-label">первых пользователей</div>
+                  <div class="big-foot">Controlled private beta до полноценного маркетингового запуска.</div>
+                </div>
+                <div class="proof-stack">
+                  <div class="proof-item"><div class="proof-num">01</div><div><div class="proof-title">Первые пользователи пришли до системного growth-разгона</div><div class="proof-copy">Это важный сигнал: не marketing push, а ранний product pull внутри узкой когорты.</div></div></div>
+                  <div class="proof-item"><div class="proof-num">02</div><div><div class="proof-title">Уже используются ключевые сценарии продукта</div><div class="proof-copy">Чат, изображения и презентации работают не как отдельные демо-фичи, а как реальные пользовательские кейсы.</div></div></div>
+                  <div class="proof-item"><div class="proof-num">03</div><div><div class="proof-title">Главная задача этапа — качество использования, а не vanity growth</div><div class="proof-copy">Следующий шаг — превратить private beta validation в repeatable distribution и stronger paid conversion.</div></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="slide-num">09 / 14</div>
+          </section>
+
+          <section class="slide light" data-title="Scale drivers">
+            <div class="grid"></div>
+            <div class="content">
+              <div class="eyebrow ghost">Scale logic</div>
+              <h2 class="title medium">Почему из этого может вырасти большой продукт</h2>
+              <div class="subtitle">Речь не об одном разовом use case, а о повторяемом пользовательском поведении в высокочастотном контексте.</div>
+              <div class="grid-4" style="margin-top:64px; flex:1; align-items:stretch;">
+                <div class="mini-card"><div><div class="mini-index">frequency</div><div class="mini-title">Высокая частота</div></div><div class="mini-copy">Учебные задачи возникают регулярно. Это создает основания для частого возврата в продукт.</div></div>
+                <div class="mini-card"><div><div class="mini-index">friction</div><div class="mini-title">Низкий friction</div></div><div class="mini-copy">Telegram-native формат сокращает путь до первого полезного результата и упрощает повторное использование.</div></div>
+                <div class="mini-card"><div><div class="mini-index">breadth</div><div class="mini-title">Широкий workflow</div></div><div class="mini-copy">Один и тот же пользователь может закрывать несколько учебных задач внутри одного интерфейса.</div></div>
+                <div class="mini-card"><div><div class="mini-index">habit</div><div class="mini-title">Поведенческое усиление</div></div><div class="mini-copy">Чем чаще продукт встроен в процесс, тем сильнее retention, monetization и основания для категории.</div></div>
+              </div>
+              <div class="footer-note">Чем больше сценариев пользователь закрывает внутри одного интерфейса, тем выше удержание и ценность продукта.</div>
+            </div>
+            <div class="slide-num">10 / 14</div>
+          </section>
+
+          <section class="slide dark" data-title="Business model">
+            <div class="grid"></div>
+            <div class="content">
+              <div class="eyebrow ghost">Business model</div>
+              <h2 class="title medium">Подписочный продукт с понятной логикой монетизации</h2>
+              <div class="subtitle">Модель не требует сложного объяснения: сначала ценность, потом расширенный доступ, потом расширение ARPU/LTV.</div>
+              <div class="grid-3" style="margin-top:60px; flex:1; align-items:stretch;">
+                <div class="mini-card"><div><div class="mini-index">01</div><div class="mini-title">Freemium</div></div><div class="mini-copy">Низкий барьер входа и быстрый first value moment для первичной валидации ценности.</div></div>
+                <div class="mini-card"><div><div class="mini-index">02</div><div class="mini-title">Subscription</div></div><div class="mini-copy">Расширенный доступ, higher limits и premium-сценарии превращают использование в повторяемую выручку.</div></div>
+                <div class="mini-card"><div><div class="mini-index">03</div><div class="mini-title">Upsell</div></div><div class="mini-copy">Специализированные режимы, лимиты и дополнительные workflow дают пространство для роста ARPU со временем.</div></div>
+              </div>
+              <div class="footer-note">Мы строим не одноразовую AI-утилиту, а продукт с повторяемой подписочной моделью.</div>
+            </div>
+            <div class="slide-num">11 / 14</div>
+          </section>
+
+          <section class="slide light" data-title="GTM">
+            <div class="grid"></div>
+            <div class="content">
+              <div class="eyebrow ghost">Go-to-market</div>
+              <h2 class="title medium">От private beta — к repeatable distribution</h2>
+              <div class="subtitle">Сначала мы доказываем качество использования. Затем раскладываем это доказательство по понятным каналам роста.</div>
+              <div class="timeline" style="flex:1; margin-top:56px;">
+                <div class="timeline-row"><div class="timeline-num">01</div><div><div class="timeline-title">Telegram-каналы и студенческие сообщества</div><div class="timeline-copy">Самый естественный вход в аудиторию, уже живущую в том же интерфейсе, где находится продукт.</div></div></div>
+                <div class="timeline-row"><div class="timeline-num">02</div><div><div class="timeline-title">Referral loops и инвайты</div><div class="timeline-copy">Встроенные механики распространения вокруг полезного учебного инструмента и peer-to-peer поведения.</div></div></div>
+                <div class="timeline-row"><div class="timeline-num">03</div><div><div class="timeline-title">Student creators и образовательный контент</div><div class="timeline-copy">Контент выступает не как маркетинговая декорация, а как канал квалифицированного спроса.</div></div></div>
+                <div class="timeline-row"><div class="timeline-num">04</div><div><div class="timeline-title">Ambassadors и платные каналы после лучшего proof of economics</div><div class="timeline-copy">Масштабирование acquisition имеет смысл после усиления onboarding, retention и conversion logic.</div></div></div>
+              </div>
+            </div>
+            <div class="slide-num">12 / 14</div>
+          </section>
+
+          <section class="slide dark" data-title="Why win + vision">
+            <div class="grid"></div>
+            <div class="content">
+              <div class="eyebrow ghost">Why we can win</div>
+              <h2 class="title medium">Преимущество — в поведении, упаковке и глубине workflow</h2>
+              <div class="subtitle">StudAI не просто использует AI. Он использует AI в правильном канале, в правильном пользовательском контексте и с правильной продуктовой логикой.</div>
+              <div class="section-grid" style="align-items:stretch;">
+                <div class="panel big-quote">
+                  <div>
+                    <div class="quote-text">Привычная среда.<br>Низкий friction.<br>Глубокий workflow.</div>
+                    <div class="quote-sub" style="margin-top:22px;">Telegram-native UX снижает порог входа, а широкий набор учебных сценариев повышает основания для repeat behavior.</div>
+                  </div>
+                  <div class="chips">
+                    <div class="chip">Telegram-native</div>
+                    <div class="chip">workflow depth</div>
+                    <div class="chip">repeat behavior</div>
+                    <div class="chip">category wedge</div>
+                  </div>
+                </div>
+                <div class="panel big-quote">
+                  <div>
+                    <div class="quote-text">Начинаем со студентов.<br>Строим категорию.</div>
+                    <div class="quote-sub" style="margin-top:22px;">StudAI — это wedge в более широкую категорию AI-native learning workflows inside daily messaging behavior.</div>
+                  </div>
+                  <div class="footer-note" style="margin-top:0; color:var(--paper);">Не “AI для всех”, а точный vertical product с возможностью расширяться в большую knowledge-work категорию.</div>
+                </div>
+              </div>
+            </div>
+            <div class="slide-num">13 / 14</div>
+          </section>
+
+          <section class="slide dark" data-title="Ask">
+            <div class="grid"></div>
+            <div class="content">
+              <div class="eyebrow ghost">The ask</div>
+              <h2 class="title medium">У продукта уже есть ранняя валидация.</h2>
+              <div class="subtitle">Следующий этап — ускорить product iteration, улучшить retention и подготовить repeatable distribution before broader launch.</div>
+              <div class="grid-4" style="margin-top:68px; flex:1; align-items:stretch;">
+                <div class="mini-card"><div><div class="mini-index">growth</div><div class="mini-title">Distribution engine</div></div><div class="mini-copy">Систематизировать каналы роста, а не просто открывать доступ шире без подготовки.</div></div>
+                <div class="mini-card"><div><div class="mini-index">product</div><div class="mini-title">Product iteration</div></div><div class="mini-copy">Ускорить learning loop на основе поведения beta-когорты и sharpened use cases.</div></div>
+                <div class="mini-card"><div><div class="mini-index">infra</div><div class="mini-title">Reliability</div></div><div class="mini-copy">Усилить инфраструктуру и качество сервиса перед более широким запуском.</div></div>
+                <div class="mini-card"><div><div class="mini-index">money</div><div class="mini-title">Monetization</div></div><div class="mini-copy">Улучшить conversion logic и подготовить более сильную подписочную воронку.</div></div>
+              </div>
+              <div class="footer-note">Речь не о том, чтобы “сделать красивый launch”. Речь о том, чтобы превратить ранний signal в масштабируемый продуктовый рост.</div>
+            </div>
+            <div class="slide-num">14 / 14</div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+
+    <footer class="bottombar">
+      <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+    </footer>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('counter');
+    const progressFill = document.getElementById('progressFill');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const deckScale = document.getElementById('deckScale');
+    const storageKey = 'studai-html-deck-slide-index-v1';
+    let index = Number(localStorage.getItem(storageKey) || 0);
+    if (!Number.isFinite(index) || index < 0 || index >= slides.length) index = 0;
+
+    function render() {
+      slides.forEach((slide, i) => slide.classList.toggle('active', i === index));
+      counter.textContent = (index + 1) + ' / ' + slides.length;
+      progressFill.style.width = (((index + 1) / slides.length) * 100) + '%';
+      localStorage.setItem(storageKey, String(index));
+      document.title = 'StudAI — ' + (slides[index].dataset.title || ('Slide ' + (index + 1)));
+    }
+
+    function next() { if (index < slides.length - 1) { index++; render(); } }
+    function prev() { if (index > 0) { index--; render(); } }
+
+    prevBtn.addEventListener('click', prev);
+    nextBtn.addEventListener('click', next);
+
+    document.addEventListener('keydown', (e) => {
+      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); next(); }
+      if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+      if (e.key === 'Home') { e.preventDefault(); index = 0; render(); }
+      if (e.key === 'End') { e.preventDefault(); index = slides.length - 1; render(); }
+    });
+
+    function fitDeck() {
+      const wrapRect = document.querySelector('.deck-wrap').getBoundingClientRect();
+      const availableW = wrapRect.width;
+      const availableH = wrapRect.height;
+      const scale = Math.max(Math.min(availableW / 1920, availableH / 1080), 0.2);
+      const offsetX = Math.max((availableW - 1920 * scale) / 2, 0);
+      const offsetY = Math.max((availableH - 1080 * scale) / 2, 0);
+      deckScale.style.transform = 'translate(' + offsetX + 'px,' + offsetY + 'px) scale(' + scale + ')';
+    }
+
+    window.addEventListener('resize', fitDeck);
+    fitDeck();
+    render();
+  </script>
+</body>
+</html>

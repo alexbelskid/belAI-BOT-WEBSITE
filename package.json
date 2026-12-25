@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "mkdir -p dist && cp -R portfolio/. dist/",
     "preview": "vite preview"
   },
   "dependencies": {

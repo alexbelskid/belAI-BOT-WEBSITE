@@ -1,0 +1,1659 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MONO · the daily bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bone:#f3efe4;
+  --bone-2:#ebe5d4;
+  --bone-3:#e0d9c5;
+  --ink:#0a0a0a;
+  --ink-2:#1a1a1a;
+  --muted:#707070;
+  --muted-2:#a3a3a3;
+  --line:#d9d2bf;
+  --line-2:#c8c0ab;
+  --lime:#c4f048;
+  --lime-ink:#1a2a00;
+  --red:#ff3b2f;
+  --amber:#ffb020;
+  --green:#2aaf4a;
+  --blue:#4a6cff;
+  --black:#060606;
+  --card-bone:linear-gradient(155deg,#f7f1df 0%,#efe8d2 55%,#e6dec3 100%);
+  --phone-radius:44px;
+  --screen-radius:30px;
+}
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+html,body{margin:0;padding:0;background:var(--bone);color:var(--ink);font-family:'Inter',system-ui,-apple-system,sans-serif}
+body{min-height:100vh;overflow-x:hidden}
+
+.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
+.num{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+
+/* ——— top bar ——— */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(243,239,228,.8);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1400px;margin:0 auto;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;gap:32px}
+.logo{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:18px;letter-spacing:-.02em}
+.logo::after{content:".";color:var(--lime)}
+.nav{display:flex;gap:28px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);letter-spacing:.02em}
+.nav a{color:inherit;text-decoration:none;transition:color .15s}
+.nav a:hover{color:var(--ink)}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--ink);border-radius:999px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500}
+.pill .dot{width:6px;height:6px;background:var(--lime);border-radius:50%;box-shadow:0 0 0 3px rgba(196,240,72,.25)}
+
+/* ——— hero ——— */
+.hero{max-width:1400px;margin:0 auto;padding:80px 32px 40px;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.hero-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-bottom:24px}
+.hero h1{font-size:clamp(44px,6vw,88px);line-height:.96;letter-spacing:-.04em;font-weight:700;margin:0 0 28px}
+.hero h1 .lime{background:var(--lime);padding:0 12px;display:inline-block;color:var(--lime-ink);border-radius:6px}
+.hero p{font-size:17px;line-height:1.55;color:var(--muted);max-width:460px;margin:0 0 28px}
+.hero-meta{display:flex;gap:24px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)}
+.hero-meta span strong{color:var(--ink);display:block;font-size:28px;font-weight:500;margin-bottom:4px}
+
+/* ——— the card ——— */
+.card-stage{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+.card{
+  width:100%;max-width:440px;aspect-ratio:1.586/1;
+  background:var(--card-bone);
+  border-radius:20px;
+  position:relative;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.7) inset,
+    0 -1px 0 rgba(0,0,0,.04) inset,
+    0 30px 60px -20px rgba(0,0,0,.22),
+    0 10px 25px -10px rgba(0,0,0,.15);
+  padding:32px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  overflow:hidden;
+  transform:rotate(-4deg);
+  transition:transform .4s cubic-bezier(.2,.8,.2,1);
+}
+.card:hover{transform:rotate(0deg) scale(1.02)}
+.card::before{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(255,255,255,.5), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(0,0,0,.012) 0 1px, transparent 1px 4px);
+  pointer-events:none;
+}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:2}
+.card-brand{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.3em;font-weight:500;color:#2a2a2a}
+.card-chip{width:42px;height:32px;border-radius:6px;background:linear-gradient(135deg,#c9b994,#8a7a4d);position:relative;opacity:.85}
+.card-chip::before,.card-chip::after{content:"";position:absolute;background:rgba(0,0,0,.15)}
+.card-chip::before{inset:6px 0;height:1px;top:50%}
+.card-chip::after{inset:0 50%;width:1px}
+.card-name{font-family:'JetBrains Mono',monospace;font-size:15px;letter-spacing:.04em;font-weight:500;color:#1a1a1a;text-transform:uppercase;position:relative;z-index:2}
+.card-foot{display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:2}
+.card-num{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.18em;color:#2a2a2a}
+.card-net{font-family:'Inter',sans-serif;font-style:italic;font-weight:700;font-size:22px;color:#1a1a1a;letter-spacing:-.02em}
+
+.card-caption{position:absolute;bottom:-40px;left:50%;transform:translateX(-50%);font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.1em;white-space:nowrap}
+
+/* ——— section ——— */
+.section{max-width:1400px;margin:0 auto;padding:80px 32px}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:48px;gap:40px;flex-wrap:wrap}
+.section-title{font-size:clamp(32px,4vw,56px);font-weight:700;letter-spacing:-.03em;line-height:1;margin:0;max-width:720px}
+.section-sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-bottom:16px}
+.section-desc{font-size:15px;color:var(--muted);max-width:380px;line-height:1.55;margin:0}
+
+/* ——— phone grid ——— */
+.phone-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px 24px}
+@media (max-width:1200px){.phone-grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:900px){.phone-grid{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr}}
+@media (max-width:560px){.phone-grid{grid-template-columns:1fr}}
+
+.phone-wrap{display:flex;flex-direction:column;gap:16px}
+.phone-label{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.phone-label strong{display:block;color:var(--ink);font-size:13px;text-transform:none;letter-spacing:0;margin-bottom:4px;font-weight:600}
+
+.phone{
+  width:100%;max-width:320px;
+  aspect-ratio:9/19.5;
+  background:#0a0a0a;
+  border-radius:var(--phone-radius);
+  padding:10px;
+  box-shadow:
+    0 0 0 1px #000,
+    0 2px 0 rgba(255,255,255,.04) inset,
+    0 30px 60px -25px rgba(0,0,0,.3),
+    0 10px 20px -10px rgba(0,0,0,.2);
+  position:relative;
+}
+.phone::before{
+  content:"";position:absolute;top:18px;left:50%;transform:translateX(-50%);
+  width:100px;height:28px;background:#000;border-radius:20px;z-index:3;
+}
+.screen{
+  width:100%;height:100%;
+  background:var(--bone);
+  border-radius:var(--screen-radius);
+  overflow:hidden;
+  position:relative;
+  display:flex;flex-direction:column;
+}
+.status{
+  height:44px;flex-shrink:0;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:0 28px 0 26px;
+  font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;
+  color:var(--ink);
+}
+.status-right{display:flex;gap:5px;align-items:center}
+.status-right svg{width:14px;height:14px}
+
+.screen-body{flex:1;overflow:hidden;position:relative;padding:0 18px}
+.screen-body.dark{background:#0a0a0a;color:#f3efe4}
+.screen-body.dark .muted{color:#8a8a8a}
+
+.h-header{display:flex;justify-content:space-between;align-items:center;padding:14px 0 8px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;color:var(--bone);font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600}
+.h-actions{display:flex;gap:8px}
+.icon-btn{width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center}
+.icon-btn svg{width:16px;height:16px}
+
+.balance{padding:14px 0 18px}
+.balance-label{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+.balance-amt{font-family:'JetBrains Mono',monospace;font-size:34px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.balance-amt .dec{color:var(--muted-2);font-size:22px}
+.balance-delta{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--green);margin-top:4px}
+.balance-delta.red{color:var(--red)}
+
+.quick-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.quick{background:rgba(0,0,0,.04);border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.04em;text-align:center;color:var(--ink)}
+.quick svg{width:18px;height:18px}
+.quick.lime{background:var(--lime);color:var(--lime-ink)}
+
+.list-label{display:flex;justify-content:space-between;align-items:center;padding:12px 0 8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+.list-label span:last-child{color:var(--ink);font-weight:500}
+
+/* transactions */
+.tx{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.05)}
+.tx:last-child{border-bottom:none}
+.tx-ic{width:36px;height:36px;border-radius:10px;background:rgba(0,0,0,.06);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600}
+.tx-ic.lime{background:var(--lime);color:var(--lime-ink)}
+.tx-ic.ink{background:var(--ink);color:var(--bone)}
+.tx-ic.red{background:#ffeceb;color:var(--red)}
+.tx-ic.blue{background:#e8ecff;color:var(--blue)}
+.tx-body{flex:1;min-width:0}
+.tx-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:2px}
+.tx-name{font-size:13px;font-weight:500;letter-spacing:-.01em}
+.tx-amt{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500;flex-shrink:0}
+.tx-amt.in{color:var(--green)}
+.tx-story{font-size:11px;color:var(--muted);line-height:1.4}
+.tx-story em{font-style:normal;color:var(--ink);background:rgba(196,240,72,.4);padding:0 3px;border-radius:3px}
+
+/* notification */
+.notif-demo{position:absolute;left:18px;right:18px;top:60px;background:rgba(10,10,10,.95);color:#f3efe4;border-radius:18px;padding:14px 16px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 20px 40px -15px rgba(0,0,0,.4);animation:slideIn .6s .3s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes slideIn{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:translateY(0)}}
+.notif-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.notif-head-l{display:flex;align-items:center;gap:7px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.06em;color:#c4f048;font-weight:500}
+.notif-head-l .b{width:14px;height:14px;background:#c4f048;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#0a0a0a;font-weight:700;font-size:8px}
+.notif-head-r{font-family:'JetBrains Mono',monospace;font-size:10px;color:#6a6a6a}
+.notif-title{font-size:14px;font-weight:600;margin-bottom:4px;letter-spacing:-.01em}
+.notif-body{font-size:12px;color:#a0a0a0;line-height:1.45}
+.notif-body em{font-style:normal;color:#f3efe4}
+
+/* pockets */
+.pocket{display:flex;gap:12px;padding:14px;background:rgba(0,0,0,.03);border-radius:14px;margin-bottom:8px;position:relative;overflow:hidden}
+.pocket-ic{width:40px;height:40px;border-radius:10px;background:var(--bone-2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.pocket.lime-edge::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--lime)}
+.pocket-body{flex:1;min-width:0}
+.pocket-top{display:flex;justify-content:space-between;margin-bottom:6px;align-items:baseline}
+.pocket-name{font-size:13px;font-weight:600;letter-spacing:-.01em}
+.pocket-amt{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500}
+.pocket-amt .tot{color:var(--muted-2)}
+.pocket-bar{height:4px;background:rgba(0,0,0,.08);border-radius:2px;overflow:hidden;margin-bottom:6px}
+.pocket-fill{height:100%;background:var(--ink);border-radius:2px;transition:width .6s}
+.pocket-fill.lime{background:var(--lime)}
+.pocket-fill.red{background:var(--red)}
+.pocket-fill.amber{background:var(--amber)}
+.pocket-meta{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted)}
+
+/* salary sorter modal */
+.modal{position:absolute;left:8px;right:8px;bottom:8px;background:#0a0a0a;color:#f3efe4;border-radius:24px 24px var(--screen-radius) var(--screen-radius);padding:22px 20px 28px;box-shadow:0 -20px 40px -10px rgba(0,0,0,.2)}
+.modal-grip{width:36px;height:4px;background:#333;border-radius:2px;margin:-8px auto 14px}
+.modal-tag{font-family:'JetBrains Mono',monospace;font-size:10px;color:#c4f048;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.modal-tag .dot{width:6px;height:6px;background:#c4f048;border-radius:50%;box-shadow:0 0 0 3px rgba(196,240,72,.2)}
+.modal-title{font-size:19px;font-weight:700;letter-spacing:-.02em;margin-bottom:4px;line-height:1.2}
+.modal-sum{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:500;margin-bottom:18px}
+.modal-sum .cur{color:#8a8a8a;font-size:18px;margin-left:4px}
+
+.split-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px}
+.split-row:last-of-type{border-bottom:none}
+.split-l{display:flex;gap:10px;align-items:center}
+.split-ic{width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:13px}
+.split-amt{font-family:'JetBrains Mono',monospace;font-weight:500}
+.split-pct{font-family:'JetBrains Mono',monospace;font-size:10px;color:#8a8a8a;margin-left:6px}
+
+.btn-primary{margin-top:18px;width:100%;background:#c4f048;color:#0a0a0a;border:none;padding:14px;border-radius:14px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.btn-ghost{width:100%;background:transparent;color:#8a8a8a;border:none;padding:10px;font-size:12px;margin-top:6px;cursor:pointer;font-family:'JetBrains Mono',monospace}
+
+/* MONO.me link screen */
+.link-preview{background:#0a0a0a;color:#f3efe4;border-radius:20px;padding:22px;margin:8px 0 16px;position:relative;overflow:hidden}
+.link-preview::before{content:"";position:absolute;inset:0;background:radial-gradient(80% 50% at 10% 10%,rgba(196,240,72,.18),transparent 55%);pointer-events:none}
+.link-url{font-family:'JetBrains Mono',monospace;font-size:11px;color:#c4f048;letter-spacing:.02em;margin-bottom:16px;word-break:break-all}
+.link-label{font-size:10px;color:#8a8a8a;font-family:'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+.link-amt{font-family:'Inter',sans-serif;font-size:40px;font-weight:700;letter-spacing:-.03em;margin-bottom:4px}
+.link-from{font-size:12px;color:#8a8a8a}
+.link-qr{position:absolute;right:18px;bottom:18px;width:70px;height:70px;background:#f3efe4;border-radius:10px;padding:6px}
+.link-qr svg{width:100%;height:100%}
+
+.link-options{display:flex;gap:6px;overflow:hidden;margin-bottom:16px}
+.link-opt{flex:1;background:rgba(0,0,0,.04);border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--ink)}
+.link-opt svg{width:16px;height:16px}
+
+/* subscriptions */
+.sub-sum{background:var(--ink);color:var(--bone);border-radius:18px;padding:16px;margin:6px 0 14px;display:flex;justify-content:space-between;align-items:center}
+.sub-sum-l .lbl{font-family:'JetBrains Mono',monospace;font-size:10px;color:#8a8a8a;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.sub-sum-l .val{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:500}
+.sub-sum-r{text-align:right;font-family:'JetBrains Mono',monospace;font-size:10px;color:#c4f048}
+.sub-sum-r strong{display:block;font-size:13px;color:#f3efe4;margin-bottom:2px;font-weight:500}
+
+.sub-row{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid rgba(0,0,0,.05);align-items:center}
+.sub-ic{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.sub-row-body{flex:1;min-width:0}
+.sub-name{font-size:13px;font-weight:600;letter-spacing:-.01em}
+.sub-next{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);margin-top:2px}
+.sub-amt{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500}
+
+/* bill split */
+.tx-card{background:var(--ink);color:var(--bone);border-radius:18px;padding:16px;margin:8px 0 14px}
+.tx-card-top{display:flex;justify-content:space-between;margin-bottom:10px}
+.tx-card-name{font-size:13px}
+.tx-card-date{font-family:'JetBrains Mono',monospace;font-size:10px;color:#8a8a8a}
+.tx-card-amt{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:500}
+
+.split-guest{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid rgba(0,0,0,.05);align-items:center}
+.split-guest:last-child{border-bottom:none}
+.sg-av{width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bone);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;flex-shrink:0}
+.sg-av.link{background:var(--bone-3);color:var(--ink)}
+.sg-body{flex:1;min-width:0}
+.sg-name{font-size:13px;font-weight:500}
+.sg-status{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted)}
+.sg-status.paid{color:var(--green)}
+.sg-amt{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500}
+
+/* streaks / gamification */
+.streak-hero{background:#0a0a0a;color:#f3efe4;border-radius:20px;padding:20px;margin:8px 0 14px;position:relative;overflow:hidden}
+.streak-hero::before{content:"";position:absolute;right:-20px;top:-20px;width:160px;height:160px;background:radial-gradient(circle,rgba(196,240,72,.18),transparent 70%);pointer-events:none}
+.streak-lbl{font-family:'JetBrains Mono',monospace;font-size:10px;color:#c4f048;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+.streak-n{font-family:'JetBrains Mono',monospace;font-size:52px;font-weight:500;letter-spacing:-.04em;line-height:.9;margin-bottom:6px}
+.streak-n .wk{font-size:18px;color:#8a8a8a;margin-left:8px;font-weight:400}
+.streak-desc{font-size:12px;color:#a0a0a0;line-height:1.4}
+.streak-dots{display:flex;gap:4px;margin-top:14px}
+.sdot{flex:1;height:4px;border-radius:1px;background:rgba(255,255,255,.1)}
+.sdot.on{background:#c4f048}
+.sdot.today{background:#c4f048;box-shadow:0 0 12px rgba(196,240,72,.6)}
+
+.badge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.badge{aspect-ratio:1;background:rgba(0,0,0,.04);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 6px;text-align:center}
+.badge.locked{opacity:.3}
+.badge-ic{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bone);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:13px}
+.badge.rare .badge-ic{background:var(--lime);color:var(--lime-ink)}
+.badge-name{font-family:'JetBrains Mono',monospace;font-size:8.5px;color:var(--ink);letter-spacing:.02em;line-height:1.2}
+
+/* goal viz */
+.goal-card{background:var(--ink);color:var(--bone);border-radius:20px;padding:20px;margin:8px 0 14px;position:relative;overflow:hidden}
+.goal-card-head{display:flex;justify-content:space-between;margin-bottom:20px;align-items:baseline}
+.goal-card-name{font-size:14px;font-weight:600}
+.goal-card-date{font-family:'JetBrains Mono',monospace;font-size:10px;color:#8a8a8a}
+.goal-ring-wrap{display:flex;align-items:center;gap:20px}
+.goal-ring{width:100px;height:100px;position:relative;flex-shrink:0}
+.goal-ring svg{transform:rotate(-90deg);width:100%;height:100%}
+.goal-ring .track{stroke:rgba(255,255,255,.08);stroke-width:8;fill:none}
+.goal-ring .fill{stroke:#c4f048;stroke-width:8;fill:none;stroke-linecap:round;stroke-dasharray:251.2;stroke-dashoffset:100.5}
+.goal-ring-val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.goal-ring-pct{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:500}
+.goal-ring-pct .p{color:#8a8a8a;font-size:14px;margin-left:2px}
+.goal-detail{flex:1}
+.goal-detail-row{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;color:#8a8a8a;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.goal-detail-row:last-child{border-bottom:none}
+.goal-detail-row strong{color:#f3efe4;font-weight:500}
+
+/* undo toast */
+.toast-undo{position:absolute;left:12px;right:12px;bottom:20px;background:#0a0a0a;color:#f3efe4;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 20px 40px -10px rgba(0,0,0,.3)}
+.toast-ic{width:32px;height:32px;border-radius:50%;border:2px solid #c4f048;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:12px;color:#c4f048;font-weight:700;flex-shrink:0;position:relative}
+.toast-ic::before{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid transparent;border-top-color:#c4f048;animation:spin 30s linear forwards}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast-body{flex:1;min-width:0}
+.toast-t{font-size:12px;font-weight:500}
+.toast-s{font-family:'JetBrains Mono',monospace;font-size:10px;color:#8a8a8a;margin-top:2px}
+.toast-btn{background:#c4f048;color:#0a0a0a;border:none;padding:8px 14px;border-radius:10px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;flex-shrink:0}
+
+/* insight / early salary */
+.insight{background:var(--lime);color:var(--lime-ink);border-radius:18px;padding:18px;margin:8px 0 14px;position:relative}
+.insight-lbl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;opacity:.7}
+.insight-t{font-size:16px;font-weight:600;letter-spacing:-.02em;margin-bottom:6px;line-height:1.25}
+.insight-s{font-size:11px;line-height:1.45;opacity:.75;margin-bottom:14px}
+.insight-btn{background:#0a0a0a;color:#c4f048;border:none;padding:10px 16px;border-radius:10px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+
+/* tab bar */
+.tabbar{position:absolute;left:10px;right:10px;bottom:10px;height:66px;background:rgba(10,10,10,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:22px;display:flex;align-items:center;justify-content:space-around;padding:0 8px;z-index:5}
+.tab{flex:1;display:flex;align-items:center;justify-content:center;color:#6a6a6a;padding:8px}
+.tab.active{color:#c4f048}
+.tab svg{width:22px;height:22px}
+
+/* ——— tiers ——— */
+.tier-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media (max-width:900px){.tier-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.tier-grid{grid-template-columns:1fr}}
+
+.tier{background:var(--bone-2);border:1px solid var(--line);border-radius:20px;padding:28px 24px;display:flex;flex-direction:column;gap:16px;position:relative;overflow:hidden;transition:transform .3s}
+.tier:hover{transform:translateY(-4px)}
+.tier.lime{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+.tier.black{background:var(--ink);color:var(--bone);border-color:var(--ink)}
+.tier-head{display:flex;justify-content:space-between;align-items:baseline}
+.tier-name{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.tier-card-mini{width:48px;height:30px;border-radius:5px;background:var(--card-bone);box-shadow:0 2px 6px rgba(0,0,0,.12);position:relative;overflow:hidden}
+.tier-card-mini::after{content:"";position:absolute;top:7px;left:6px;right:6px;height:4px;border-radius:1px;background:rgba(0,0,0,.15)}
+.tier.black .tier-card-mini{background:linear-gradient(155deg,#2a2a2a,#0a0a0a);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.tier.lime .tier-card-mini{background:linear-gradient(155deg,#d4f870,#a0d028)}
+.tier-price{font-size:44px;font-weight:700;letter-spacing:-.04em;line-height:.9;margin-top:6px}
+.tier-price .per{font-size:13px;color:var(--muted);font-weight:400;margin-left:6px;letter-spacing:0}
+.tier.black .tier-price .per,.tier.lime .tier-price .per{color:inherit;opacity:.6}
+.tier-perks{display:flex;flex-direction:column;gap:10px;flex:1}
+.tier-perk{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4}
+.tier-perk svg{width:14px;height:14px;flex-shrink:0;margin-top:2px}
+.tier-cta{background:var(--ink);color:var(--bone);border:none;padding:14px;border-radius:12px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.tier.black .tier-cta{background:var(--lime);color:var(--lime-ink)}
+.tier.lime .tier-cta{background:var(--ink);color:var(--lime)}
+
+.tier-flag{position:absolute;top:-1px;right:16px;background:var(--ink);color:var(--bone);font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;letter-spacing:.1em;padding:4px 8px;border-radius:0 0 6px 6px}
+.tier.black .tier-flag{background:var(--lime);color:var(--lime-ink)}
+
+/* ——— gamification cards row ——— */
+.game-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+@media (max-width:900px){.game-grid{grid-template-columns:1fr}}
+.game{background:var(--bone-2);border:1px solid var(--line);border-radius:20px;padding:28px;position:relative;overflow:hidden}
+.game.dark{background:var(--ink);color:var(--bone);border-color:var(--ink)}
+.game.lime{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+.game-tag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;opacity:.6;margin-bottom:16px}
+.game-title{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin-bottom:10px}
+.game-desc{font-size:14px;line-height:1.5;opacity:.75;margin-bottom:20px}
+.game-viz{margin-top:auto}
+
+/* challenge viz */
+.chal-bar{background:rgba(0,0,0,.08);height:8px;border-radius:4px;overflow:hidden;margin-bottom:10px}
+.chal-fill{height:100%;background:var(--ink);border-radius:4px}
+.game.dark .chal-fill{background:var(--lime)}
+.chal-meta{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px}
+.chal-meta strong{font-weight:500}
+
+/* leaderboard */
+.lb{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08);align-items:center}
+.lb:last-child{border-bottom:none}
+.lb-rank{width:20px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#8a8a8a;text-align:center}
+.lb-rank.me{color:#c4f048}
+.lb-av{width:28px;height:28px;border-radius:50%;background:#333;color:#f3efe4;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600}
+.lb-name{flex:1;font-size:13px;font-weight:500}
+.lb-val{font-family:'JetBrains Mono',monospace;font-size:12px;color:#c4f048}
+
+/* ——— forum ——— */
+.forum{background:var(--bone-2);border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.forum-head{padding:20px 28px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.forum-tabs{display:flex;gap:4px}
+.forum-tab{font-family:'JetBrains Mono',monospace;font-size:11px;padding:6px 12px;border-radius:999px;color:var(--muted);letter-spacing:.02em}
+.forum-tab.active{background:var(--ink);color:var(--bone)}
+.forum-search{background:var(--bone);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);display:flex;align-items:center;gap:8px;min-width:200px}
+
+.forum-body{display:grid;grid-template-columns:2fr 1fr;gap:0}
+@media (max-width:900px){.forum-body{grid-template-columns:1fr}}
+
+.threads{border-right:1px solid var(--line)}
+@media (max-width:900px){.threads{border-right:none;border-bottom:1px solid var(--line)}}
+.thread{display:flex;gap:16px;padding:20px 28px;border-bottom:1px solid var(--line);transition:background .15s}
+.thread:hover{background:rgba(0,0,0,.02)}
+.thread:last-child{border-bottom:none}
+.thread-vote{display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0;padding-top:4px}
+.thread-vote svg{width:14px;height:14px;color:var(--muted)}
+.thread-vote .count{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600}
+.thread-vote.up svg:first-child{color:var(--lime-ink);fill:var(--lime)}
+.thread-body{flex:1;min-width:0}
+.thread-meta{display:flex;gap:8px;align-items:center;margin-bottom:6px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)}
+.tag{background:rgba(0,0,0,.05);padding:2px 7px;border-radius:4px;font-size:10px;letter-spacing:.04em}
+.tag.lime{background:var(--lime);color:var(--lime-ink)}
+.tag.pm{background:var(--ink);color:var(--bone)}
+.tag.labs{background:#ffe8a8;color:#6a4a00}
+.thread-title{font-size:16px;font-weight:600;letter-spacing:-.01em;margin-bottom:6px;line-height:1.3}
+.thread-snip{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:10px}
+.thread-bottom{display:flex;gap:16px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);align-items:center}
+.thread-author{display:flex;align-items:center;gap:6px;color:var(--ink)}
+.thread-author .a-av{width:18px;height:18px;border-radius:50%;background:var(--ink);color:var(--bone);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600}
+.thread-author.pm .a-av{background:var(--lime);color:var(--lime-ink)}
+
+.side{padding:28px}
+.side h3{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin:0 0 14px;font-weight:500}
+.side + .side{padding-top:0}
+.side-block{background:var(--bone);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.roadmap-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.roadmap-row:last-child{border-bottom:none}
+.roadmap-row .r-t{font-weight:500}
+.chip{font-family:'JetBrains Mono',monospace;font-size:9px;padding:3px 7px;border-radius:4px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.chip.ship{background:var(--green);color:#fff}
+.chip.prog{background:var(--amber);color:#3a2500}
+.chip.plan{background:var(--bone-3);color:var(--muted)}
+.chip.labs{background:#ffe8a8;color:#6a4a00}
+
+.kpi{display:flex;justify-content:space-between;padding:8px 0;font-family:'JetBrains Mono',monospace;font-size:12px;border-bottom:1px solid var(--line)}
+.kpi:last-child{border-bottom:none}
+.kpi strong{color:var(--ink);font-weight:500}
+
+/* ——— footer ——— */
+.foot{max-width:1400px;margin:60px auto 0;padding:40px 32px 80px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);flex-wrap:wrap;gap:20px}
+.foot a{color:var(--ink);text-decoration:none}
+
+/* section variant dark */
+.section.dark{background:var(--ink);color:var(--bone);max-width:none;padding-left:0;padding-right:0}
+.section.dark .section-in{max-width:1400px;margin:0 auto;padding:80px 32px}
+.section.dark .section-sub{color:var(--muted-2)}
+.section.dark .section-desc{color:var(--muted-2)}
+.section.dark .game{background:#141414;border-color:#222;color:var(--bone)}
+.section.dark .game.lime{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+
+</style>
+</head>
+<body>
+
+<!-- ——— TOPBAR ——— -->
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="logo">mono</div>
+    <nav class="nav">
+      <a href="#app">приложение</a>
+      <a href="#pockets">карманы</a>
+      <a href="#money">переводы</a>
+      <a href="#tiers">подписки</a>
+      <a href="#game">геймификация</a>
+      <a href="#community">community</a>
+    </nav>
+    <div class="pill"><span class="dot"></span>бета · только по инвайту</div>
+  </div>
+</div>
+
+<!-- ——— HERO ——— -->
+<section class="hero">
+  <div>
+    <div class="hero-label">банк · 2026 · минск</div>
+    <h1>банк, которым <br/>хочется пользоваться <br/><span class="lime">каждый день</span>.</h1>
+    <p>Единственная белая карта в РБ. Приложение, которое делает сам банкинг затягивающим. Никаких маскотов, конфетти и «привет, чел!».</p>
+    <div class="hero-meta">
+      <span><strong>8</strong>ежедневных фич</span>
+      <span><strong>0</strong>эмодзи в UI</span>
+      <span><strong>30с</strong>на отмену перевода</span>
+    </div>
+  </div>
+  <div class="card-stage">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-brand">MONO · BYN</div>
+        <div class="card-chip"></div>
+      </div>
+      <div class="card-name">АЛЕКСЕЙ БЕЛЬСКИЙ</div>
+      <div class="card-foot">
+        <div class="card-num">•••• •••• •••• 4290</div>
+        <div class="card-net">mastercard</div>
+      </div>
+      <div class="card-caption">MATTE BONE-WHITE · 0.76MM · METAL-CORE</div>
+    </div>
+  </div>
+</section>
+
+<!-- ——— APP: HOME / TRANSACTIONS / NOTIFICATIONS ——— -->
+<section id="app" class="section">
+  <div class="section-head">
+    <div>
+      <div class="section-sub">01 · app interface</div>
+      <h2 class="section-title">Каждая транзакция — микро-история.</h2>
+    </div>
+    <p class="section-desc">Не «операция 8,50 BYN». А полезный контекст: сколько раз за неделю, сколько осталось в бюджете, что сделать дальше.</p>
+  </div>
+
+  <div class="phone-grid">
+
+    <!-- PHONE 1: home feed -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="screen">
+          <div class="status"><span>9:41</span><span class="status-right"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 11h2v3H2zm4-3h2v6H6zm4-3h2v9h-2zm4-3h2v12h-2z"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6c3-3 11-3 14 0M3.5 8.5c2-2 7-2 9 0M6 11c1-1 3-1 4 0"/></svg><span>100</span></span></div>
+          <div class="screen-body">
+            <div class="h-header">
+              <div class="avatar">AB</div>
+              <div class="h-actions">
+                <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg></div>
+                <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 17h5l-2-3V9a6 6 0 0 0-12 0v5l-2 3h5"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg></div>
+              </div>
+            </div>
+            <div class="balance">
+              <div class="balance-label">общий баланс · byn</div>
+              <div class="balance-amt num">3 847<span class="dec">,20</span></div>
+              <div class="balance-delta">+ 142,50 за эту неделю</div>
+            </div>
+            <div class="quick-row">
+              <div class="quick lime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>отправить</div>
+              <div class="quick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m7 7-7-7 7-7"/></svg>запросить</div>
+              <div class="quick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>пополнить</div>
+              <div class="quick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M8 16h3"/></svg>карта</div>
+            </div>
+            <div class="list-label"><span>сегодня</span><span>− 27,40</span></div>
+            <div class="tx">
+              <div class="tx-ic">S</div>
+              <div class="tx-body">
+                <div class="tx-top"><span class="tx-name">Stolle</span><span class="tx-amt">− 8,50</span></div>
+                <div class="tx-story">твой <em>3-й</em> кофе на неделе · в «Кофе» <em>12 BYN до пятницы</em></div>
+              </div>
+            </div>
+            <div class="tx">
+              <div class="tx-ic blue">E</div>
+              <div class="tx-body">
+                <div class="tx-top"><span class="tx-name">ЕРИП · Белэнерго</span><span class="tx-amt">− 18,90</span></div>
+                <div class="tx-story">регулярно · идёт в «Коммуналка» <em>автоматически</em></div>
+              </div>
+            </div>
+            <div class="list-label"><span>вчера</span><span>− 64,30</span></div>
+            <div class="tx">
+              <div class="tx-ic ink">Е</div>
+              <div class="tx-body">
+                <div class="tx-top"><span class="tx-name">Евгений К.</span><span class="tx-amt in">+ 30,00</span></div>
+                <div class="tx-story">через <em>mono.me/alex</em> · оставил: «за такси»</div>
+              </div>
+            </div>
+            <div class="tx">
+              <div class="tx-ic">П</div>
+              <div class="tx-body">
+                <div class="tx-top"><span class="tx-name">Папа Джонс</span><span class="tx-amt">− 62,00</span></div>
+                <div class="tx-story">поделили на 3-х · <em>разделить</em> задним числом</div>
+              </div>
+            </div>
+          </div>
+          <div class="tabbar">
+            <div class="tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12 12 4l9 8v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+            <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg></div>
+            <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+            <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-label">01<strong>Home</strong>лента транзакций · микро-истории · баланс</div>
+    </div>
+
+    <!-- PHONE 2: notification -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="screen">
+          <div class="status"><span>9:41</span><span class="status-right"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 11h2v3H2zm4-3h2v6H6zm4-3h2v9h-2zm4-3h2v12h-2z"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6c3-3 11-3 14 0M3.5 8.5c2-2 7-2 9 0M6 11c1-1 3-1 4 0"/></svg><span>100</span></span></div>
+          <div class="screen-body" style="background:linear-gradient(180deg,#d0cbb6,#f3efe4 40%);">
+            <div class="notif-demo">
+              <div class="notif-head">
+                <div class="notif-head-l"><span class="b">M</span>MONO · СЕЙЧАС</div>
+                <div class="notif-head-r">9:41</div>
+              </div>
+              <div class="notif-title">Stolle · 8,50 BYN</div>
+              <div class="notif-body">это твой <em>3-й кофе</em> на неделе · в «Кофе» осталось <em>12 BYN</em> до пятницы</div>
+            </div>
+            <div class="notif-demo" style="top:168px;animation-delay:.6s">
+              <div class="notif-head">
+                <div class="notif-head-l"><span class="b">M</span>MONO · УТРО</div>
+                <div class="notif-head-r">7:30</div>
+              </div>
+              <div class="notif-title">Доброе утро, AB.</div>
+              <div class="notif-body"><em>30-е</em>, значит зарплата завтра. Хочешь получить <em>70% сегодня</em> без комиссии?</div>
+            </div>
+            <div class="notif-demo" style="top:294px;animation-delay:.9s">
+              <div class="notif-head">
+                <div class="notif-head-l"><span class="b">M</span>MONO · СТРИК</div>
+                <div class="notif-head-r">вчера</div>
+              </div>
+              <div class="notif-title">4 недели в бюджете</div>
+              <div class="notif-body">ты держишься уже <em>месяц подряд</em> — это редкая серия. осталось 2 недели до бейджа «month zero».</div>
+            </div>
+            <div class="notif-demo" style="top:420px;animation-delay:1.2s">
+              <div class="notif-head">
+                <div class="notif-head-l"><span class="b">M</span>MONO · ИНСАЙТ</div>
+                <div class="notif-head-r">пт</div>
+              </div>
+              <div class="notif-title">Сабы съели 84 BYN</div>
+              <div class="notif-body">в этом месяце. <em>3 подписки</em> ты не открывал 90 дней — показать их?</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-label">02<strong>Pushes</strong>уведомления как сигнал, а не шум</div>
+    </div>
+
+    <!-- PHONE 3: UNDO payment -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="screen">
+          <div class="status"><span>9:41</span><span class="status-right"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 11h2v3H2zm4-3h2v6H6zm4-3h2v9h-2zm4-3h2v12h-2z"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6c3-3 11-3 14 0M3.5 8.5c2-2 7-2 9 0M6 11c1-1 3-1 4 0"/></svg><span>100</span></span></div>
+          <div class="screen-body">
+            <div class="h-header">
+              <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg></div>
+              <div class="mono" style="font-size:13px;font-weight:600">Перевод отправлен</div>
+              <div style="width:34px"></div>
+            </div>
+            <div style="text-align:center;padding:40px 0 30px">
+              <div style="width:96px;height:96px;border-radius:50%;background:var(--lime);margin:0 auto 22px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:44px;color:var(--lime-ink)">✓</div>
+              <div class="num" style="font-size:38px;font-weight:500;letter-spacing:-.02em;margin-bottom:6px">− 50,00</div>
+              <div style="font-size:14px;color:var(--muted)">отправлено <strong style="color:var(--ink);font-weight:500">Ольге Р.</strong></div>
+              <div class="mono" style="font-size:11px;color:var(--muted);margin-top:14px">через mono.me · комментарий: «за ужин»</div>
+            </div>
+            <div style="background:rgba(0,0,0,.04);border-radius:16px;padding:14px 16px;margin-top:10px">
+              <div class="mono" style="font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">детали перевода</div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0"><span style="color:var(--muted)">комиссия</span><span class="num">0,00</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0"><span style="color:var(--muted)">спишется с</span><span>карман «Свободное»</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0"><span style="color:var(--muted)">id</span><span class="num">TXN_9X8A2F</span></div>
+            </div>
+            <div class="toast-undo">
+              <div class="toast-ic">27</div>
+              <div class="toast-body">
+                <div class="toast-t">Отменить можно ещё 27с</div>
+                <div class="toast-s">деньги уйдут после отсчёта</div>
+              </div>
+              <button class="toast-btn">отмена</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-label">03<strong>Undo Payment</strong>30 секунд на отмену перевода</div>
+    </div>
+
+    <!-- PHONE 4: Early salary insight -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="screen">
+          <div class="status"><span>9:41</span><span class="status-right"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 11h2v3H2zm4-3h2v6H6zm4-3h2v9h-2zm4-3h2v12h-2z"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6c3-3 11-3 14 0M3.5 8.5c2-2 7-2 9 0M6 11c1-1 3-1 4 0"/></svg><span>100</span></span></div>
+          <div class="screen-body">
+            <div class="h-header">
+              <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg></div>
+              <div class="mono" style="font-size:13px;font-weight:600">Ранняя зарплата</div>
+              <div style="width:34px"></div>
+            </div>
+            <div class="insight">
+              <div class="insight-lbl">доступно сейчас</div>
+              <div class="insight-t">Получи 70% зарплаты за день</div>
+              <div class="num" style="font-size:42px;font-weight:700;letter-spacing:-.03em;line-height:1;margin:8px 0 10px">1 890,00</div>
+              <div class="insight-s">твоя зарплата <strong>2 700 BYN</strong> зайдёт 30-го. Можем выдать <strong>70%</strong> сейчас — без комиссии. Остаток зачислится автоматически.</div>
+              <button class="insight-btn">получить сегодня →</button>
+            </div>
+            <div class="mono" style="font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin:18px 0 10px">как это работает</div>
+            <div style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(0,0,0,.05)">
+              <div class="num" style="width:22px;color:var(--muted);font-size:12px;flex-shrink:0">01</div>
+              <div style="font-size:13px;line-height:1.45">мы видим регулярное зачисление от твоего работодателя</div>
+            </div>
+            <div style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(0,0,0,.05)">
+              <div class="num" style="width:22px;color:var(--muted);font-size:12px;flex-shrink:0">02</div>
+              <div style="font-size:13px;line-height:1.45">выдаём до 70% на день раньше — это <strong>не кредит</strong></div>
+            </div>
+            <div style="display:flex;gap:12px;padding:12px 0">
+              <div class="num" style="width:22px;color:var(--muted);font-size:12px;flex-shrink:0">03</div>
+              <div style="font-size:13px;line-height:1.45">когда приходит ЗП — сумма автоматически зачёркивает аванс</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-label">04<strong>Get Paid Early</strong>закрывает «дожить до 30-го» бесплатно</div>
+    </div>
+  </div>
+</section>
+
+<!-- ——— POCKETS + SALARY SORTER ——— -->
+<section id="pockets" class="section">
+  <div class="section-head">
+    <div>
+      <div class="section-sub">02 · pockets</div>
+      <h2 class="section-title">Не «1200 на карте». А «400 в еде, 200 в транспорте».</h2>
+    </div>
+    <p class="section-desc">Карманы — это не папки. Это ML-классификация трат в реальном времени. Плюс разложить зарплату в один тап.</p>
+  </div>
+
+  <div class="phone-grid">
+
+    <!-- PHONE 5: pockets -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="screen">
+          <div class="status"><span>9:41</span><span class="status-right"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 11h2v3H2zm4-3h2v6H6zm4-3h2v9h-2zm4-3h2v12h-2z"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6c3-3 11-3 14 0M3.5 8.5c2-2 7-2 9 0M6 11c1-1 3-1 4 0"/></svg><span>100</span></span></div>
+          <div class="screen-body">
+            <div class="h-header">
+              <div style="font-size:22px;font-weight:700;letter-spacing:-.02em">Карманы</div>
+              <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
+            </div>
+            <div class="mono" style="font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin:14px 0 8px">апрель · раскладка</div>
+
+            <div class="pocket lime-edge">
+              <div class="pocket-ic">☕</div>
+              <div class="pocket-body">
+                <div class="pocket-top"><span class="pocket-name">Еда</span><span class="pocket-amt num">280 <span class="tot">/ 400</span></span></div>
+                <div class="pocket-bar"><div class="pocket-fill lime" style="width:70%"></div></div>
+                <div class="pocket-meta"><span>осталось 120</span><span>до 30 апреля</span></div>
+              </div>
+            </div>
+
+            <div class="pocket">
+              <div class="pocket-ic">🚌</div>
+              <div class="pocket-body">
+                <div class="pocket-top"><span class="pocket-name">Транспорт</span><span class="pocket-amt num">142 <span class="tot">/ 200</span></span></div>
+                <div class="pocket-bar"><div class="pocket-fill" style="width:71%"></div></div>
+                <div class="pocket-meta"><span>осталось 58</span><span>12 поездок</span></div>
+              </div>
+            </div>
+
+            <div class="pocket">
+              <div class="pocket-ic">📺</div>
+              <div class="pocket-body">
+                <div class="pocket-top"><span class="pocket-name">Сабы</span><span class="pocket-amt num">84 <span class="tot">/ 80</span></span></div>
+                <div class="pocket-bar"><div class="pocket-fill red" style="width:100%"></div></div>
+                <div class="pocket-meta"><span style="color:var(--red)">превысил на 4</span><span>8 подписок</span></div>
+              </div>
+            </div>
+
+            <div class="pocket">
+              <div class="pocket-ic">🏠</div>
+              <div class="pocket-body">
+                <div class="pocket-top"><span class="pocket-name">Коммуналка</span><span class="pocket-amt num">180 <span class="tot">/ 200</span></span></div>
+                <div class="pocket-bar"><div class="pocket-fill" style="width:90%"></div></div>
+                <div class="pocket-meta"><span>авто из ЗП</span><span>25-го</span></div>
+              </div>
+            </div>
+
+            <div class="pocket">
+              <div class="pocket-ic">✈️</div>
+              <div class="pocket-body">
+                <div class="pocket-top"><span class="pocket-name">Отпуск 2027</span><span class="pocket-amt num">1 820 <span class="tot">/ 5 000</span></span></div>
+                <div class="pocket-bar"><div class="pocket-fill amber" style="width:36%"></div></div>
+                <div class="pocket-meta"><span>36% за 4 месяца</span><span>→ Тбилиси</span></div>
+              </div>
+            </div>
+
+            <div class="pocket">
+              <div class="pocket-ic">💰</div>
+              <div class="pocket-body">
+                <div class="pocket-top"><span class="pocket-name">Свободное</span><span class="pocket-amt num">1 341</span></div>
+                <div class="pocket-bar"><div class="pocket-fill" style="width:100%"></div></div>
+                <div class="pocket-meta"><span>всё что не попало</span><span>→ раскидать</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-label">05<strong>Pockets</strong>авто-раскладка ML по MCC-кодам</div>
+    </div>
+
+    <!-- PHONE 6: salary sorter modal -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="screen">
+          <div class="status"><span>9:41</span><span class="status-right"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 11h2v3H2zm4-3h2v6H6zm4-3h2v9h-2zm4-3h2v12h-2z"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6c3-3 11-3 14 0M3.5 8.5c2-2 7-2 9 0M6 11c1-1 3-1 4 0"/></svg><span>100</span></span></div>
+          <div class="screen-body" style="background:linear-gradient(180deg,var(--bone) 0%,var(--bone) 40%,rgba(10,10,10,.3) 60%,rgba(10,10,10,.4))">
+            <div class="h-header">
+              <div style="font-size:18px;font-weight:600">Главная</div>
+              <div style="width:34px;height:34px"></div>
+            </div>
+            <div class="balance" style="opacity:.3">
+              <div class="balance-label">общий баланс</div>
+              <div class="balance-amt num">6 547<span class="dec">,20</span></div>
+            </div>
+            <div class="modal">
+              <div class="modal-grip"></div>
+              <div class="modal-tag"><span class="dot"></span>зарплата зашла</div>
+              <div class="modal-title">Разложить как <br/>в прошлом месяце?</div>
+              <div class="modal-sum num">+ 2 700,00<span class="cur">BYN</span></div>
+
+              <div class="split-row">
+                <div class="split-l"><div class="split-ic">☕</div><span>Еда</span></div>
+                <div><span class="split-amt">400</span><span class="split-pct">15%</span></div>
+              </div>
+              <div class="split-row">
+                <div class="split-l"><div class="split-ic">🚌</div><span>Транспорт</span></div>
+                <div><span class="split-amt">200</span><span class="split-pct">7%</span></div>
+              </div>
+              <div class="split-row">
+                <div class="split-l"><div class="split-ic">🏠</div><span>Коммуналка</span></div>
+                <div><span class="split-amt">200</span><span class="split-pct">7%</span></div>
+              </div>
+              <div class="split-row">
+                <div class="split-l"><div class="split-ic">📺</div><span>Сабы</span></div>
+                <div><span class="split-amt">80</span><span class="split-pct">3%</span></div>
+              </div>
+              <div class="split-row">
+                <div class="split-l"><div class="split-ic">✈️</div><span>Отпуск 2027</span></div>
+                <div><span class="split-amt">600</span><span class="split-pct">22%</span></div>
+              </div>
+              <div class="split-row">
+                <div class="split-l"><div class="split-ic">💰</div><span>Свободное</span></div>
+                <div><span class="split-amt">1 220</span><span class="split-pct">46%</span></div>
+              </div>
+
+              <button class="btn-primary">Разложить →</button>
+              <button class="btn-ghost">изменить раскладку</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-label">06<strong>Salary Sorter</strong>one-tap бюджетирование в день зарплаты</div>
+    </div>
+
+    <!-- PHONE 7: Subscription counter -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="screen">
+          <div class="status"><span>9:41</span><span class="status-right"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 11h2v3H2zm4-3h2v6H6zm4-3h2v9h-2zm4-3h2v12h-2z"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6c3-3 11-3 14 0M3.5 8.5c2-2 7-2 9 0M6 11c1-1 3-1 4 0"/></svg><span>100</span></span></div>
+          <div class="screen-body">
+            <div class="h-header">
+              <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg></div>
+              <div class="mono" style="font-size:13px;font-weight:600">Подписки</div>
+              <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></div>
+            </div>
+            <div class="sub-sum">
+              <div class="sub-sum-l">
+                <div class="lbl">total / month</div>
+                <div class="val num">84,20</div>
+              </div>
+              <div class="sub-sum-r">
+                <strong>8 активных</strong>
+                3 не открывал 90д
+              </div>
+            </div>
+
+            <div class="mono" style="font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin:4px 0 0">не открывал давно · отменить?</div>
+
+            <div class="sub-row">
+              <div class="sub-ic" style="background:#e50914">N</div>
+              <div class="sub-row-body">
+                <div class="sub-name">Netflix</div>
+                <div class="sub-next">списание 28 апр · не смотрел 127д</div>
+              </div>
+              <div class="sub-amt num">25,00</div>
+            </div>
+            <div class="sub-row">
+              <div class="sub-ic" style="background:#9146ff">T</div>
+              <div class="sub-row-body">
+                <div class="sub-name">Twitch Turbo</div>
+                <div class="sub-next">списание 15 мая · 94 дня</div>
+              </div>
+              <div class="sub-amt num">12,40</div>
+            </div>
+            <div class="sub-row">
+              <div class="sub-ic" style="background:#06a">L</div>
+              <div class="sub-row-body">
+                <div class="sub-name">LinkedIn Premium</div>
+                <div class="sub-next">списание 2 мая · 180 дней</div>
+              </div>
+              <div class="sub-amt num">18,00</div>
+            </div>
+
+            <div class="mono" style="font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin:16px 0 0">активно пользуешься</div>
+
+            <div class="sub-row">
+              <div class="sub-ic" style="background:#1db954">S</div>
+              <div class="sub-row-body">
+                <div class="sub-name">Spotify</div>
+                <div class="sub-next">списание 5 мая · каждый день</div>
+              </div>
+              <div class="sub-amt num">9,80</div>
+            </div>
+            <div class="sub-row">
+              <div class="sub-ic" style="background:var(--ink)">G</div>
+              <div class="sub-row-body">
+                <div class="sub-name">GitHub</div>
+                <div class="sub-next">списание 12 мая · часто</div>
+              </div>
+              <div class="sub-amt num">10,00</div>
+            </div>
+            <div class="sub-row">
+              <div class="sub-ic" style="background:#c4f048;color:#1a2a00">M</div>
+              <div class="sub-row-body">
+                <div class="sub-name">MONO Plus</div>
+                <div class="sub-next">твой тир · продление 14 мая</div>
+              </div>
+              <div class="sub-amt num">5,00</div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <div class="phone-label">07<strong>Subscription Counter</strong>автодетект + one-tap cancel</div>
+    </div>
+
+    <!-- PHONE 8: Goal visualization -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="screen">
+          <div class="status"><span>9:41</span><span class="status-right"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 11h2v3H2zm4-3h2v6H6zm4-3h2v9h-2zm4-3h2v12h-2z"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6c3-3 11-3 14 0M3.5 8.5c2-2 7-2 9 0M6 11c1-1 3-1 4 0"/></svg><span>100</span></span></div>
+          <div class="screen-body">
+            <div class="h-header">
+              <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg></div>
+              <div class="mono" style="font-size:13px;font-weight:600">Цель</div>
+              <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4M12 2v13"/></svg></div>
+            </div>
+            <div class="goal-card">
+              <div class="goal-card-head">
+                <div class="goal-card-name">MacBook Air 15"</div>
+                <div class="goal-card-date">до сен · 5 мес</div>
+              </div>
+              <div class="goal-ring-wrap">
+                <div class="goal-ring">
+                  <svg viewBox="0 0 96 96">
+                    <circle class="track" cx="48" cy="48" r="40"/>
+                    <circle class="fill" cx="48" cy="48" r="40"/>
+                  </svg>
+                  <div class="goal-ring-val">
+                    <div class="goal-ring-pct num">60<span class="p">%</span></div>
+                  </div>
+                </div>
+                <div class="goal-detail">
+                  <div class="goal-detail-row"><span>накоплено</span><strong class="num">3 600</strong></div>
+                  <div class="goal-detail-row"><span>осталось</span><strong class="num">2 400</strong></div>
+                  <div class="goal-detail-row"><span>темп</span><strong class="num">720/мес</strong></div>
+                  <div class="goal-detail-row"><span>финиш</span><strong>15 сентября</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="background:rgba(0,0,0,.04);border-radius:16px;padding:16px;margin-bottom:12px">
+              <div class="mono" style="font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px">настроено автоматически</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:13px"><span>30-го · от зарплаты</span><strong class="num">600</strong></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:13px;border-top:1px solid rgba(0,0,0,.05)"><span>округление покупок</span><strong class="num">~120</strong></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:13px;border-top:1px solid rgba(0,0,0,.05)"><span>челлендж «+1 рубль/день»</span><strong class="num">~45</strong></div>
+            </div>
+
+            <button style="width:100%;background:var(--ink);color:var(--bone);border:none;padding:14px;border-radius:14px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">поделиться прогрессом →</button>
+            <button class="mono" style="width:100%;background:transparent;color:var(--muted);border:none;padding:10px;font-size:11px;margin-top:6px">приватно · видит только ты</button>
+          </div>
+        </div>
+      </div>
+      <div class="phone-label">08<strong>Goal Visualization</strong>кастом под цель · шерабельный прогресс</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ——— MONO.ME + BILL SPLIT ——— -->
+<section id="money" class="section">
+  <div class="section-head">
+    <div>
+      <div class="section-sub">03 · money in motion</div>
+      <h2 class="section-title">Каждый перевод — виральная петля.</h2>
+    </div>
+    <p class="section-desc">mono.me-ссылки работают с любым банком РБ через ЕРИП. Bill Split режет чек за 3 тапа. Запрос денег без формы — просто ссылка.</p>
+  </div>
+
+  <div class="phone-grid">
+
+    <!-- PHONE 9: MONO.me link create -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="screen">
+          <div class="status"><span>9:41</span><span class="status-right"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 11h2v3H2zm4-3h2v6H6zm4-3h2v9h-2zm4-3h2v12h-2z"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6c3-3 11-3 14 0M3.5 8.5c2-2 7-2 9 0M6 11c1-1 3-1 4 0"/></svg><span>100</span></span></div>
+          <div class="screen-body">
+            <div class="h-header">
+              <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
+              <div class="mono" style="font-size:13px;font-weight:600">Запросить по ссылке</div>
+              <div style="width:34px"></div>
+            </div>
+            <div class="link-preview">
+              <div class="link-url">mono.me/alex/200</div>
+              <div class="link-label">сумма</div>
+              <div class="link-amt num">200<span style="color:#8a8a8a;font-size:22px;font-weight:400;margin-left:6px">BYN</span></div>
+              <div class="link-from">от <strong style="color:#f3efe4">Алексей Б.</strong> · комментарий: «за билеты»</div>
+              <div class="link-qr">
+                <svg viewBox="0 0 29 29">
+                  <rect width="29" height="29" fill="#f3efe4"/>
+                  <g fill="#0a0a0a">
+                    <rect x="0" y="0" width="7" height="7"/><rect x="2" y="2" width="3" height="3" fill="#f3efe4"/>
+                    <rect x="22" y="0" width="7" height="7"/><rect x="24" y="2" width="3" height="3" fill="#f3efe4"/>
+                    <rect x="0" y="22" width="7" height="7"/><rect x="2" y="24" width="3" height="3" fill="#f3efe4"/>
+                    <rect x="9" y="0" width="1" height="1"/><rect x="11" y="0" width="2" height="1"/><rect x="14" y="0" width="1" height="1"/><rect x="16" y="0" width="1" height="2"/><rect x="18" y="0" width="2" height="1"/>
+                    <rect x="9" y="2" width="2" height="1"/><rect x="13" y="2" width="1" height="2"/><rect x="16" y="2" width="2" height="1"/><rect x="20" y="2" width="1" height="1"/>
+                    <rect x="9" y="4" width="1" height="2"/><rect x="11" y="4" width="2" height="2"/><rect x="14" y="4" width="1" height="1"/><rect x="17" y="4" width="2" height="2"/><rect x="20" y="4" width="1" height="1"/>
+                    <rect x="0" y="9" width="1" height="1"/><rect x="2" y="9" width="2" height="1"/><rect x="5" y="9" width="1" height="2"/><rect x="7" y="9" width="2" height="1"/><rect x="10" y="9" width="1" height="2"/><rect x="12" y="9" width="2" height="1"/><rect x="15" y="9" width="1" height="1"/><rect x="17" y="9" width="1" height="2"/><rect x="19" y="9" width="2" height="1"/><rect x="22" y="9" width="1" height="2"/><rect x="24" y="9" width="2" height="1"/><rect x="27" y="9" width="1" height="1"/>
+                    <rect x="1" y="11" width="2" height="2"/><rect x="4" y="11" width="1" height="1"/><rect x="7" y="11" width="1" height="2"/><rect x="9" y="11" width="2" height="1"/><rect x="13" y="11" width="1" height="2"/><rect x="15" y="11" width="2" height="2"/><rect x="18" y="11" width="1" height="1"/><rect x="20" y="11" width="2" height="2"/><rect x="23" y="11" width="1" height="1"/><rect x="26" y="11" width="2" height="2"/>
+                    <rect x="0" y="14" width="2" height="1"/><rect x="3" y="14" width="1" height="2"/><rect x="5" y="14" width="2" height="1"/><rect x="8" y="14" width="1" height="2"/><rect x="10" y="14" width="2" height="1"/><rect x="13" y="14" width="2" height="2"/><rect x="16" y="14" width="1" height="1"/><rect x="18" y="14" width="2" height="1"/><rect x="21" y="14" width="1" height="2"/><rect x="23" y="14" width="2" height="1"/><rect x="26" y="14" width="1" height="2"/>
+                    <rect x="1" y="16" width="1" height="2"/><rect x="4" y="16" width="2" height="1"/><rect x="7" y="16" width="1" height="1"/><rect x="9" y="16" width="2" height="2"/><rect x="12" y="16" width="1" height="1"/><rect x="15" y="16" width="2" height="1"/><rect x="18" y="16" width="1" height="2"/><rect x="20" y="16" width="2" height="1"/><rect x="23" y="16" width="1" height="2"/><rect x="25" y="16" width="2" height="1"/><rect x="28" y="16" width="1" height="1"/>
+                    <rect x="0" y="19" width="2" height="1"/><rect x="3" y="19" width="1" height="1"/><rect x="5" y="19" width="2" height="2"/><rect x="8" y="19" width="1" height="1"/><rect x="10" y="19" width="1" height="2"/><rect x="12" y="19" width="2" height="1"/><rect x="15" y="19" width="1" height="2"/><rect x="17" y="19" width="2" height="1"/><rect x="20" y="19" width="1" height="2"/><rect x="22" y="19" width="2" height="1"/><rect x="25" y="19" width="1" height="1"/><rect x="27" y="19" width="2" height="2"/>
+                    <rect x="9" y="22" width="2" height="1"/><rect x="12" y="22" width="1" height="2"/><rect x="14" y="22" width="2" height="2"/><rect x="17" y="22" width="1" height="1"/><rect x="19" y="22" width="2" height="1"/><rect x="22" y="22" width="2" height="2"/><rect x="25" y="22" width="1" height="1"/><rect x="27" y="22" width="2" height="1"/>
+                    <rect x="9" y="24" width="1" height="2"/><rect x="11" y="24" width="2" height="1"/><rect x="16" y="24" width="2" height="2"/><rect x="19" y="24" width="1" height="2"/><rect x="21" y="24" width="1" height="1"/><rect x="23" y="24" width="2" height="1"/>
+                    <rect x="10" y="26" width="1" height="2"/><rect x="12" y="26" width="2" height="1"/><rect x="15" y="26" width="1" height="2"/><rect x="18" y="26" width="2" height="1"/><rect x="21" y="26" width="2" height="2"/><rect x="24" y="26" width="1" height="1"/><rect x="26" y="26" width="2" height="2"/>
+                  </g>
+                </svg>
+              </div>
+            </div>
+            <div class="link-options">
+              <div class="link-opt"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A11.994 11.994 0 0 0 0 12c0 2.12.56 4.17 1.63 5.98L.07 24l6.19-1.62A11.934 11.934 0 0 0 12 24C18.624 24 24 18.624 24 12s-5.376-12-11.944-12ZM12 21.82c-1.8 0-3.56-.48-5.1-1.39l-.36-.22-3.78 1 1-3.69-.24-.38A9.79 9.79 0 0 1 2.19 12c0-5.42 4.4-9.82 9.81-9.82 5.42 0 9.82 4.4 9.82 9.82 0 5.42-4.4 9.82-9.82 9.82Z"/></svg>whatsapp</div>
+              <div class="link-opt"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0Zm5.562 8.161-1.858 8.75c-.14.624-.51.777-1.032.484l-2.85-2.1-1.374 1.323c-.152.152-.28.28-.572.28l.204-2.895 5.27-4.765c.23-.205-.05-.32-.356-.115L8.37 13.1l-2.81-.875c-.612-.19-.623-.613.128-.908l10.973-4.228c.508-.185.95.124.785.92Z"/></svg>telegram</div>
+              <div class="link-opt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>sms</div>
+              <div class="link-opt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>копировать</div>
+            </div>
+            <div class="mono" style="font-size:10px;color:var(--muted);text-align:center;line-height:1.5">работает с Беларусбанком, Приором, Альфой <br/>через ЕРИП · получатель без MONO</div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-label">09<strong>MONO.me</strong>ссылка → любой банк РБ через ЕРИП</div>
+    </div>
+
+    <!-- PHONE 10: Bill Split -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="screen">
+          <div class="status"><span>9:41</span><span class="status-right"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 11h2v3H2zm4-3h2v6H6zm4-3h2v9h-2zm4-3h2v12h-2z"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6c3-3 11-3 14 0M3.5 8.5c2-2 7-2 9 0M6 11c1-1 3-1 4 0"/></svg><span>100</span></span></div>
+          <div class="screen-body">
+            <div class="h-header">
+              <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg></div>
+              <div class="mono" style="font-size:13px;font-weight:600">Разделить чек</div>
+              <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></div>
+            </div>
+
+            <div class="tx-card">
+              <div class="tx-card-top">
+                <div class="tx-card-name">Папа Джонс · Немига</div>
+                <div class="tx-card-date">вчера, 20:14</div>
+              </div>
+              <div class="tx-card-amt num">− 120,00</div>
+            </div>
+
+            <div class="mono" style="font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin:6px 0 0">делим на 4 · по 30</div>
+
+            <div class="split-guest">
+              <div class="sg-av">AB</div>
+              <div class="sg-body">
+                <div class="sg-name">Ты</div>
+                <div class="sg-status paid">✓ оплатил изначально</div>
+              </div>
+              <div class="sg-amt num">30,00</div>
+            </div>
+            <div class="split-guest">
+              <div class="sg-av">ОР</div>
+              <div class="sg-body">
+                <div class="sg-name">Ольга Р.</div>
+                <div class="sg-status paid">✓ оплатила · 18:40</div>
+              </div>
+              <div class="sg-amt num">30,00</div>
+            </div>
+            <div class="split-guest">
+              <div class="sg-av">ЕК</div>
+              <div class="sg-body">
+                <div class="sg-name">Евгений К.</div>
+                <div class="sg-status">открыл ссылку · не оплатил</div>
+              </div>
+              <div class="sg-amt num">30,00</div>
+            </div>
+            <div class="split-guest">
+              <div class="sg-av link">+</div>
+              <div class="sg-body">
+                <div class="sg-name">Михаил (не-MONO)</div>
+                <div class="sg-status">ссылка · через ЕРИП</div>
+              </div>
+              <div class="sg-amt num">30,00</div>
+            </div>
+
+            <div style="background:rgba(196,240,72,.25);border-radius:14px;padding:12px 14px;margin-top:16px;display:flex;gap:10px;align-items:center">
+              <div style="width:28px;height:28px;border-radius:7px;background:var(--lime);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px;color:var(--lime-ink)"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+              </div>
+              <div style="font-size:11px;line-height:1.4">
+                <strong style="font-weight:600">тебе должны 60 BYN</strong>
+                <div style="color:var(--muted);margin-top:2px">автоматически напомним через день</div>
+              </div>
+            </div>
+
+            <button style="margin-top:14px;width:100%;background:var(--ink);color:var(--bone);border:none;padding:13px;border-radius:13px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">отправить напоминание →</button>
+          </div>
+        </div>
+      </div>
+      <div class="phone-label">10<strong>Bill Split</strong>3 тапа · работает с не-юзерами</div>
+    </div>
+
+    <!-- PHONE 11: Friend transfer request -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="screen">
+          <div class="status"><span>9:41</span><span class="status-right"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 11h2v3H2zm4-3h2v6H6zm4-3h2v9h-2zm4-3h2v12h-2z"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6c3-3 11-3 14 0M3.5 8.5c2-2 7-2 9 0M6 11c1-1 3-1 4 0"/></svg><span>100</span></span></div>
+          <div class="screen-body">
+            <div class="h-header">
+              <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg></div>
+              <div class="mono" style="font-size:13px;font-weight:600">Отправить Ольге</div>
+              <div style="width:34px"></div>
+            </div>
+
+            <div style="text-align:center;padding:24px 0 10px">
+              <div style="width:64px;height:64px;border-radius:50%;background:var(--ink);color:var(--bone);margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600">ОР</div>
+              <div style="font-size:15px;font-weight:600">Ольга Рудковская</div>
+              <div class="mono" style="font-size:11px;color:var(--muted);margin-top:4px">@olya_r · MONO 8 мес</div>
+            </div>
+
+            <div style="text-align:center;padding:20px 0">
+              <div class="mono" style="font-size:12px;color:var(--muted);margin-bottom:8px">Сумма</div>
+              <div class="num" style="font-size:56px;font-weight:500;letter-spacing:-.03em;line-height:1">50<span style="color:var(--muted-2);font-size:28px;margin-left:8px">,00</span></div>
+              <div class="mono" style="font-size:11px;color:var(--muted);margin-top:6px">BYN</div>
+            </div>
+
+            <div style="background:rgba(0,0,0,.04);border-radius:14px;padding:14px 16px;margin:6px 0">
+              <div class="mono" style="font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px">комментарий</div>
+              <div style="font-size:13px">за ужин, делимся на 4-х</div>
+            </div>
+
+            <div style="background:#fff4cc;border-radius:14px;padding:12px 14px;margin:10px 0 16px;display:flex;gap:10px;align-items:flex-start;font-size:11px;line-height:1.45">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;flex-shrink:0;margin-top:1px;color:#6a4a00"><path d="M12 9v4M12 17h.01M5.07 19h13.86a2 2 0 0 0 1.73-3L13.73 4a2 2 0 0 0-3.46 0L3.34 16a2 2 0 0 0 1.73 3Z"/></svg>
+              <div>
+                <strong style="font-weight:600">Предложить челлендж?</strong>
+                <div style="color:#6a4a00;margin-top:2px">Вы оба часто копите. Match challenge «+100 BYN/нед»</div>
+              </div>
+            </div>
+
+            <button style="width:100%;background:var(--lime);color:var(--lime-ink);border:none;padding:14px;border-radius:14px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Отправить →</button>
+            <div class="mono" style="font-size:10px;color:var(--muted);text-align:center;margin-top:12px">передумаешь — 30с на отмену</div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-label">11<strong>P2P Transfer</strong>+ Match Challenge встроен в перевод</div>
+    </div>
+
+    <!-- PHONE 12: Insights screen -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="screen">
+          <div class="status"><span>9:41</span><span class="status-right"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 11h2v3H2zm4-3h2v6H6zm4-3h2v9h-2zm4-3h2v12h-2z"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6c3-3 11-3 14 0M3.5 8.5c2-2 7-2 9 0M6 11c1-1 3-1 4 0"/></svg><span>100</span></span></div>
+          <div class="screen-body">
+            <div class="h-header">
+              <div style="font-size:22px;font-weight:700;letter-spacing:-.02em">Апрель</div>
+              <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+            </div>
+
+            <div style="display:flex;gap:8px;margin:10px 0 18px">
+              <div style="flex:1;background:rgba(0,0,0,.04);border-radius:12px;padding:12px">
+                <div class="mono" style="font-size:9px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px">поступило</div>
+                <div class="num" style="font-size:18px;font-weight:500;color:var(--green)">+ 2 700</div>
+              </div>
+              <div style="flex:1;background:rgba(0,0,0,.04);border-radius:12px;padding:12px">
+                <div class="mono" style="font-size:9px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px">потрачено</div>
+                <div class="num" style="font-size:18px;font-weight:500;color:var(--red)">− 1 854</div>
+              </div>
+              <div style="flex:1;background:var(--lime);color:var(--lime-ink);border-radius:12px;padding:12px">
+                <div class="mono" style="font-size:9px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;opacity:.7">чистая</div>
+                <div class="num" style="font-size:18px;font-weight:500">+ 846</div>
+              </div>
+            </div>
+
+            <div style="background:var(--ink);color:var(--bone);border-radius:18px;padding:18px;margin-bottom:10px;position:relative;overflow:hidden">
+              <div class="mono" style="font-size:10px;color:#c4f048;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">инсайт недели</div>
+              <div style="font-size:15px;font-weight:600;line-height:1.3;margin-bottom:10px">Кофе + обеды съели <span style="background:var(--lime);color:var(--lime-ink);padding:1px 6px;border-radius:4px">38%</span> трат</div>
+              <div style="font-size:12px;color:#a0a0a0;line-height:1.5;margin-bottom:14px">ты в «Еде» на 142% к марту. <strong style="color:#f3efe4;font-weight:500">Stolle</strong> — топ-место (12 визитов). Хочешь лимит в карман?</div>
+              <button style="background:var(--lime);color:var(--lime-ink);border:none;padding:9px 14px;border-radius:10px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">поставить лимит →</button>
+            </div>
+
+            <div class="mono" style="font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin:14px 0 10px">в пятёрке</div>
+
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 0">
+              <div style="width:28px;text-align:center" class="mono">1</div>
+              <div style="flex:1;font-size:13px;font-weight:500">Stolle</div>
+              <div style="flex:2;height:6px;background:rgba(0,0,0,.06);border-radius:3px;overflow:hidden"><div style="width:100%;height:100%;background:var(--ink)"></div></div>
+              <div class="num" style="font-size:12px;width:46px;text-align:right">102,40</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 0">
+              <div style="width:28px;text-align:center" class="mono">2</div>
+              <div style="flex:1;font-size:13px;font-weight:500">Е-доставка</div>
+              <div style="flex:2;height:6px;background:rgba(0,0,0,.06);border-radius:3px;overflow:hidden"><div style="width:72%;height:100%;background:var(--ink)"></div></div>
+              <div class="num" style="font-size:12px;width:46px;text-align:right">78,20</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 0">
+              <div style="width:28px;text-align:center" class="mono">3</div>
+              <div style="flex:1;font-size:13px;font-weight:500">Папа Джонс</div>
+              <div style="flex:2;height:6px;background:rgba(0,0,0,.06);border-radius:3px;overflow:hidden"><div style="width:59%;height:100%;background:var(--ink)"></div></div>
+              <div class="num" style="font-size:12px;width:46px;text-align:right">62,00</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 0">
+              <div style="width:28px;text-align:center" class="mono">4</div>
+              <div style="flex:1;font-size:13px;font-weight:500">Минсктранс</div>
+              <div style="flex:2;height:6px;background:rgba(0,0,0,.06);border-radius:3px;overflow:hidden"><div style="width:41%;height:100%;background:var(--ink)"></div></div>
+              <div class="num" style="font-size:12px;width:46px;text-align:right">42,00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-label">12<strong>Insights</strong>не «финграмотность» · продукт сам учит</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ——— TIERS / PRIVILEGES ——— -->
+<section id="tiers" class="section">
+  <div class="section-head">
+    <div>
+      <div class="section-sub">04 · tiers · не игра, а статусная лестница</div>
+      <h2 class="section-title">Подписки · модель привилегий.</h2>
+    </div>
+    <p class="section-desc">Не виртуальные очки, а реальные уровни с увеличивающимися привилегиями. Airline-модель. Monzo сделал на этом 28% выручки.</p>
+  </div>
+
+  <div class="tier-grid">
+
+    <div class="tier">
+      <div class="tier-head">
+        <div class="tier-name">Base</div>
+        <div class="tier-card-mini"></div>
+      </div>
+      <div class="tier-price num">0<span class="per">/ вечно</span></div>
+      <div class="tier-perks">
+        <div class="tier-perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Карта · приложение · ядро</div>
+        <div class="tier-perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Карманы · зарплата-сортировщик</div>
+        <div class="tier-perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>mono.me · Bill Split · Undo</div>
+        <div class="tier-perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Стрики · бейджи · челленджи</div>
+      </div>
+      <button class="tier-cta">текущий тир</button>
+    </div>
+
+    <div class="tier lime">
+      <div class="tier-flag">→ ВЫБРАНО</div>
+      <div class="tier-head">
+        <div class="tier-name">Plus</div>
+        <div class="tier-card-mini"></div>
+      </div>
+      <div class="tier-price num">5<span class="per">BYN / мес</span></div>
+      <div class="tier-perks">
+        <div class="tier-perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Всё из Base</div>
+        <div class="tier-perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Конвертация 0% до 2 000 BYN/мес</div>
+        <div class="tier-perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Копилка +2% годовых</div>
+        <div class="tier-perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Категорийные бюджеты</div>
+        <div class="tier-perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Streak freeze 1x/мес</div>
+        <div class="tier-perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Бейдж «plus»</div>
+      </div>
+      <button class="tier-cta">оформить →</button>
+    </div>
+
+    <div class="tier">
+      <div class="tier-head">
+        <div class="tier-name">Pro</div>
+        <div class="tier-card-mini"></div>
+      </div>
+      <div class="tier-price num">15<span class="per">BYN / мес</span></div>
+      <div class="tier-perks">
+        <div class="tier-perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Всё из Plus</div>
+        <div class="tier-perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Travel insurance worldwide</div>
+        <div class="tier-perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Lounge-проход 1/мес (MSQ)</div>
+        <div class="tier-perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Инвестиции · ETF доступ</div>
+        <div class="tier-perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Priority support · 3 мин</div>
+      </div>
+      <button class="tier-cta">апгрейд →</button>
+    </div>
+
+    <div class="tier black">
+      <div class="tier-flag">METAL</div>
+      <div class="tier-head">
+        <div class="tier-name">Prime</div>
+        <div class="tier-card-mini"></div>
+      </div>
+      <div class="tier-price num">40<span class="per">BYN / мес</span></div>
+      <div class="tier-perks">
+        <div class="tier-perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Всё из Pro</div>
+        <div class="tier-perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Matte black metal card (22г)</div>
+        <div class="tier-perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Events · MONO gatherings</div>
+        <div class="tier-perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Early access to new features</div>
+        <div class="tier-perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Concierge · 24/7</div>
+      </div>
+      <button class="tier-cta">request invite →</button>
+    </div>
+
+  </div>
+
+  <div style="margin-top:40px;padding:28px;background:var(--bone-2);border:1px solid var(--line);border-radius:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px">
+    <div>
+      <div class="mono" style="font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px">цель 2-го года</div>
+      <div class="num" style="font-size:32px;font-weight:500;letter-spacing:-.02em">15%</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">платящих от базы</div>
+    </div>
+    <div>
+      <div class="mono" style="font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px">референс · Monzo год 1</div>
+      <div class="num" style="font-size:32px;font-weight:500;letter-spacing:-.02em">8%</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">платящих в первый год</div>
+    </div>
+    <div>
+      <div class="mono" style="font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px">Monzo today</div>
+      <div class="num" style="font-size:32px;font-weight:500;letter-spacing:-.02em">1M+</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">на 15M юзеров платят</div>
+    </div>
+    <div>
+      <div class="mono" style="font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px">доля от выручки</div>
+      <div class="num" style="font-size:32px;font-weight:500;letter-spacing:-.02em">28%</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">у Monzo в 2024</div>
+    </div>
+  </div>
+</section>
+
+<!-- ——— GAMIFICATION SECTION (DARK) ——— -->
+<section id="game" class="section dark">
+  <div class="section-in">
+    <div class="section-head">
+      <div>
+        <div class="section-sub">05 · gamification без стыда</div>
+        <h2 class="section-title" style="color:var(--bone)">Если убрать игру — продукт не ломается.<br/>Значит, геймификация хорошая.</h2>
+      </div>
+      <p class="section-desc">Духовный ориентир — Duolingo, Strava, Revolut tiers. Не ориентир — Tamagotchi и Candy Crush. Ни одной морковки.</p>
+    </div>
+
+    <div class="game-grid" style="margin-bottom:40px">
+
+      <div class="game dark">
+        <div class="game-tag">01 · streaks</div>
+        <div class="game-title">Стрики по реальному поведению</div>
+        <div class="game-desc">не «открыл приложение» — а недели в бюджете, месяцы без падения копилки, дни без импульсивных трат по MCC.</div>
+        <div class="game-viz">
+          <div class="mono" style="font-size:11px;color:#c4f048;letter-spacing:.08em;margin-bottom:8px">BUDGET STREAK · 4 НЕДЕЛИ</div>
+          <div style="display:flex;gap:3px;margin-bottom:14px">
+            <div style="flex:1;height:28px;background:#c4f048;border-radius:3px"></div>
+            <div style="flex:1;height:28px;background:#c4f048;border-radius:3px"></div>
+            <div style="flex:1;height:28px;background:#c4f048;border-radius:3px"></div>
+            <div style="flex:1;height:28px;background:#c4f048;border-radius:3px;box-shadow:0 0 20px rgba(196,240,72,.5)"></div>
+            <div style="flex:1;height:28px;background:#222;border-radius:3px"></div>
+            <div style="flex:1;height:28px;background:#222;border-radius:3px"></div>
+          </div>
+          <div class="mono" style="font-size:11px;color:#8a8a8a">осталось 2 недели до бейджа <span style="color:#f3efe4">«month zero»</span></div>
+          <div class="mono" style="font-size:10px;color:#6a6a6a;margin-top:8px;padding-top:8px;border-top:1px solid #222">streak freeze × 1 доступен (Plus)</div>
+        </div>
+      </div>
+
+      <div class="game lime">
+        <div class="game-tag">02 · achievements</div>
+        <div class="game-title">Бейджи за жизненные вехи</div>
+        <div class="game-desc">не за «зашёл 7 дней подряд». за первую зарплату, первую 1 000 в копилке, год-с-плюсом, 100-coffee challenge.</div>
+        <div class="game-viz">
+          <div class="badge-grid">
+            <div class="badge rare"><div class="badge-ic">★</div><div class="badge-name">early<br/>adopter</div></div>
+            <div class="badge"><div class="badge-ic">1K</div><div class="badge-name">1 000<br/>в копилке</div></div>
+            <div class="badge"><div class="badge-ic">₽</div><div class="badge-name">first<br/>salary</div></div>
+            <div class="badge"><div class="badge-ic">4</div><div class="badge-name">4 недели<br/>в бюджете</div></div>
+            <div class="badge rare"><div class="badge-ic">∞</div><div class="badge-name">net positive<br/>year</div></div>
+            <div class="badge locked"><div class="badge-ic">?</div><div class="badge-name">100<br/>coffee</div></div>
+          </div>
+          <div class="mono" style="font-size:10px;margin-top:14px;opacity:.7">приватные по умолчанию · видны только друзьям</div>
+        </div>
+      </div>
+
+      <div class="game dark">
+        <div class="game-tag">03 · challenges · seasonal</div>
+        <div class="game-title">Сезонные · коллективные</div>
+        <div class="game-desc">«+1 рубль/день» (белорусская 1p challenge → 667 BYN за год). No-Spend Week. Match-челленджи с другом прямо из перевода.</div>
+        <div class="game-viz">
+          <div class="mono" style="font-size:11px;color:#c4f048;letter-spacing:.08em;margin-bottom:8px">СЕНТЯБРЬ · −20% НА ЕДУ ВМЕСТЕ</div>
+          <div class="chal-bar"><div class="chal-fill" style="width:64%"></div></div>
+          <div class="chal-meta">
+            <span style="color:#8a8a8a">участников</span><strong style="color:#f3efe4">54 892</strong>
+          </div>
+          <div class="chal-meta" style="margin-top:4px">
+            <span style="color:#8a8a8a">вместе сэкономили</span><strong style="color:#c4f048">1.2M BYN</strong>
+          </div>
+          <div class="chal-meta" style="margin-top:4px">
+            <span style="color:#8a8a8a">лично ты</span><strong style="color:#f3efe4">42 BYN</strong>
+          </div>
+          <div class="mono" style="font-size:10px;color:#6a6a6a;margin-top:12px;padding-top:12px;border-top:1px solid #222;line-height:1.5">это коллектив, не соревнование. <br/>никаких лидербордов по тратам — только по не-стыдным метрикам.</div>
+        </div>
+      </div>
+
+      <div class="game dark">
+        <div class="game-tag">04 · friend leaderboard</div>
+        <div class="game-title">Strava для денег — но только не-стыдное</div>
+        <div class="game-desc">opt-in · только внутри friend-graph · только по savings streak / кол-ву бейджей / рангу «первой 1000». Никогда — кто больше потратил.</div>
+        <div class="game-viz">
+          <div class="mono" style="font-size:11px;color:#c4f048;letter-spacing:.08em;margin-bottom:12px">SAVINGS STREAK · ЭТОТ МЕСЯЦ</div>
+          <div class="lb">
+            <div class="lb-rank">1</div>
+            <div class="lb-av" style="background:#c4f048;color:#1a2a00">ЕК</div>
+            <div class="lb-name">Евгений К.</div>
+            <div class="lb-val">11 мес</div>
+          </div>
+          <div class="lb">
+            <div class="lb-rank">2</div>
+            <div class="lb-av">ОР</div>
+            <div class="lb-name">Ольга Р.</div>
+            <div class="lb-val">7 мес</div>
+          </div>
+          <div class="lb">
+            <div class="lb-rank me">3</div>
+            <div class="lb-av" style="background:#c4f048;color:#1a2a00">AB</div>
+            <div class="lb-name">Ты</div>
+            <div class="lb-val">4 мес</div>
+          </div>
+          <div class="lb">
+            <div class="lb-rank">4</div>
+            <div class="lb-av">МД</div>
+            <div class="lb-name">Миша Д.</div>
+            <div class="lb-val">2 мес</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="game lime">
+        <div class="game-tag">05 · referrals</div>
+        <div class="game-title">Рефералы — это статус</div>
+        <div class="game-desc">«я привёл 17» — сильнейший социальный маркер. «я был ранним» — в социальной валюте дороже любого кешбека.</div>
+        <div class="game-viz">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.1)"><span class="num" style="font-size:14px;font-weight:600">1</span><span style="font-size:12px">оба получают Plus на месяц</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.1)"><span class="num" style="font-size:14px;font-weight:600">5</span><span style="font-size:12px">Pro на месяц</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.1)"><span class="num" style="font-size:14px;font-weight:600">10</span><span style="font-size:12px">early access · 30 дней до релиза</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.1)"><span class="num" style="font-size:14px;font-weight:600">25</span><span style="font-size:12px;font-weight:600">matte black metal card</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0"><span class="num" style="font-size:14px;font-weight:600">50+</span><span style="font-size:12px;font-weight:600">private founder events</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="game dark">
+        <div class="game-tag">06 · чего мы НЕ делаем</div>
+        <div class="game-title">Стоп-лист геймификации</div>
+        <div class="game-desc">про это важнее, чем про то, что мы делаем. Один шаг в сторону Candy Crush — и продукт становится игрушкой.</div>
+        <div class="game-viz">
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;line-height:1.4">
+            <div style="display:flex;gap:10px;align-items:flex-start"><span style="color:var(--red);font-weight:700;flex-shrink:0">✕</span><span>маскоты, зайцы, капибары</span></div>
+            <div style="display:flex;gap:10px;align-items:flex-start"><span style="color:var(--red);font-weight:700;flex-shrink:0">✕</span><span>виртуальная валюта и кристаллы</span></div>
+            <div style="display:flex;gap:10px;align-items:flex-start"><span style="color:var(--red);font-weight:700;flex-shrink:0">✕</span><span>анимированные персонажи</span></div>
+            <div style="display:flex;gap:10px;align-items:flex-start"><span style="color:var(--red);font-weight:700;flex-shrink:0">✕</span><span>конфетти чаще раза в 3 месяца</span></div>
+            <div style="display:flex;gap:10px;align-items:flex-start"><span style="color:var(--red);font-weight:700;flex-shrink:0">✕</span><span>«финграмотность»-модули с заданиями</span></div>
+            <div style="display:flex;gap:10px;align-items:flex-start"><span style="color:var(--red);font-weight:700;flex-shrink:0">✕</span><span>монетизация геймификации (скины за деньги)</span></div>
+            <div style="display:flex;gap:10px;align-items:flex-start"><span style="color:var(--red);font-weight:700;flex-shrink:0">✕</span><span>«привет, чел!» в пушах и эмодзи в UI</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ——— COMMUNITY / FORUM ——— -->
+<section id="community" class="section">
+  <div class="section-head">
+    <div>
+      <div class="section-sub">06 · community — вместо маскота</div>
+      <h2 class="section-title">Публичный форум. PM-ы под именами. Roadmap на голосовании.</h2>
+    </div>
+    <p class="section-desc">Это строит доверие быстрее любого маркетинга. Ежеквартальные transparency reports. MONO Labs для беты. Buffer × Monzo model.</p>
+  </div>
+
+  <div class="forum">
+    <div class="forum-head">
+      <div class="forum-tabs">
+        <div class="forum-tab active">hot</div>
+        <div class="forum-tab">new</div>
+        <div class="forum-tab">pm updates</div>
+        <div class="forum-tab">labs</div>
+        <div class="forum-tab">roadmap</div>
+        <div class="forum-tab">bugs</div>
+      </div>
+      <div class="forum-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
+        поиск по форуму…
+      </div>
+    </div>
+    <div class="forum-body">
+      <div class="threads">
+
+        <div class="thread">
+          <div class="thread-vote up">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l8 10H4z"/></svg>
+            <div class="count">247</div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20 4 10h16z"/></svg>
+          </div>
+          <div class="thread-body">
+            <div class="thread-meta">
+              <span class="tag pm">pm update</span>
+              <span class="tag">roadmap</span>
+              <span>Q2 · план</span>
+            </div>
+            <div class="thread-title">Инвестиции в Pro: выбираем между fractional ETF и классическим портфелем</div>
+            <div class="thread-snip">Хочу открыто обсудить — это сложный product call. Мы в MONO склоняемся к fractional ETF (нижний порог входа, проще регулировка), но часть из вас просит более классическую модель. Ниже pros/cons + опрос. Ответы на комменты — в течение 24ч.</div>
+            <div class="thread-bottom">
+              <div class="thread-author pm"><div class="a-av">ВА</div>Вадим А. · Head of Product</div>
+              <span>2ч назад</span>
+              <span>84 комментария</span>
+              <span style="color:var(--lime-ink);background:var(--lime);padding:2px 6px;border-radius:4px">опрос идёт</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="thread">
+          <div class="thread-vote">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4l8 10H4z"/></svg>
+            <div class="count">182</div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20 4 10h16z"/></svg>
+          </div>
+          <div class="thread-body">
+            <div class="thread-meta">
+              <span class="tag labs">labs</span>
+              <span class="tag">feature request</span>
+            </div>
+            <div class="thread-title">Автосплит для постоянных компаний — делить Папу Джонса с Ольгой без повторного setup</div>
+            <div class="thread-snip">Каждую пятницу одна и та же компания → каждый раз заново делим → выбираем одни и те же имена. Почему нельзя закрепить «friday crew» и одним тапом применять к любой транзакции?</div>
+            <div class="thread-bottom">
+              <div class="thread-author"><div class="a-av">ЕК</div>Евгений К.</div>
+              <span>6ч назад</span>
+              <span>29 комментариев</span>
+              <span style="color:#6a4a00;background:#ffe8a8;padding:2px 6px;border-radius:4px">в labs · beta 3 мая</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="thread">
+          <div class="thread-vote up">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l8 10H4z"/></svg>
+            <div class="count">156</div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20 4 10h16z"/></svg>
+          </div>
+          <div class="thread-body">
+            <div class="thread-meta">
+              <span class="tag pm">pm update</span>
+              <span class="tag">transparency</span>
+            </div>
+            <div class="thread-title">Q1 2026 transparency report: 12 847 юзеров, 1 891 платящих, что пошло не так</div>
+            <div class="thread-snip">Полный отчёт. Revenue · unit economics · почему зарезали фичу «round-up investing» (spoiler: регуляторно тяжело). NPS сорвался с 67 до 52 после инцидента 14 марта — что делаем.</div>
+            <div class="thread-bottom">
+              <div class="thread-author pm"><div class="a-av">ИС</div>Игорь С. · CEO</div>
+              <span>1д назад</span>
+              <span>201 комментарий</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="thread">
+          <div class="thread-vote">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4l8 10H4z"/></svg>
+            <div class="count">94</div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20 4 10h16z"/></svg>
+          </div>
+          <div class="thread-body">
+            <div class="thread-meta">
+              <span class="tag">discussion</span>
+            </div>
+            <div class="thread-title">Почему стрики считают только понедельник-воскресенье — а у меня зарплата 30-го?</div>
+            <div class="thread-snip">Предложение: дать юзеру выбрать свой «бюджетный цикл». Месяц у меня начинается с зарплаты, а не с 1 числа. Сейчас ломается budget streak из-за этого.</div>
+            <div class="thread-bottom">
+              <div class="thread-author"><div class="a-av">АБ</div>Анна Б.</div>
+              <span>1д назад</span>
+              <span>47 комментариев</span>
+              <span style="color:var(--muted);background:var(--bone-3);padding:2px 6px;border-radius:4px">PM прочитал</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="thread">
+          <div class="thread-vote">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4l8 10H4z"/></svg>
+            <div class="count">61</div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20 4 10h16z"/></svg>
+          </div>
+          <div class="thread-body">
+            <div class="thread-meta">
+              <span class="tag" style="background:#ffeceb;color:var(--red)">bug</span>
+              <span class="tag">ios · 17.4</span>
+            </div>
+            <div class="thread-title">Notification preview не показывает микро-историю при lock screen</div>
+            <div class="thread-snip">На iOS 17.4 отваливается rich notification — приходит обычная «Stolle · 8,50» без контекста. Воспроизводится на 4-х айфонах. Andrey из dev-team уже в треде.</div>
+            <div class="thread-bottom">
+              <div class="thread-author pm"><div class="a-av">АА</div>Андрей А. · iOS Dev</div>
+              <span>3д назад</span>
+              <span>18 комментариев</span>
+              <span style="color:#3a2500;background:#ffe8a8;padding:2px 6px;border-radius:4px">fix в 2.4.1</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div>
+        <div class="side">
+          <h3>публичный roadmap</h3>
+          <div class="side-block">
+            <div class="roadmap-row"><span class="r-t">Pockets · ML auto-sort</span><span class="chip ship">shipped</span></div>
+            <div class="roadmap-row"><span class="r-t">Salary sorter</span><span class="chip ship">shipped</span></div>
+            <div class="roadmap-row"><span class="r-t">mono.me · ЕРИП</span><span class="chip ship">shipped</span></div>
+            <div class="roadmap-row"><span class="r-t">Bill Split auto-reminder</span><span class="chip prog">in progress</span></div>
+            <div class="roadmap-row"><span class="r-t">Subscriptions · cancel links</span><span class="chip labs">labs</span></div>
+            <div class="roadmap-row"><span class="r-t">Investing (fractional ETF)</span><span class="chip plan">Q3 2026</span></div>
+            <div class="roadmap-row"><span class="r-t">Round-up investing</span><span class="chip" style="background:#ffeceb;color:var(--red)">на паузе</span></div>
+          </div>
+        </div>
+        <div class="side">
+          <h3>Q1 2026 · прозрачно</h3>
+          <div class="side-block">
+            <div class="kpi"><span>users</span><strong class="num">12 847</strong></div>
+            <div class="kpi"><span>paying</span><strong class="num">1 891 <span style="color:var(--muted)">· 14.7%</span></strong></div>
+            <div class="kpi"><span>MRR</span><strong class="num">18 241 BYN</strong></div>
+            <div class="kpi"><span>Q1 revenue</span><strong class="num">127 000 BYN</strong></div>
+            <div class="kpi"><span>NPS</span><strong class="num">52 <span style="color:var(--red)">−15</span></strong></div>
+            <div class="kpi"><span>churn · mo</span><strong class="num">2.1%</strong></div>
+            <div class="kpi"><span>referral share</span><strong class="num">41%</strong></div>
+          </div>
+        </div>
+        <div class="side">
+          <h3>MONO Labs</h3>
+          <div class="side-block" style="background:var(--ink);color:var(--bone);border-color:var(--ink)">
+            <div class="mono" style="font-size:10px;color:#c4f048;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px">сейчас в бете</div>
+            <div style="font-size:13px;font-weight:500;margin-bottom:4px">Autosplit Groups</div>
+            <div style="font-size:11px;color:#8a8a8a;margin-bottom:12px">закреплённые компании для повторных сплитов · 342 тестера</div>
+            <div style="font-size:13px;font-weight:500;margin-bottom:4px">Voice Pockets</div>
+            <div style="font-size:11px;color:#8a8a8a;margin-bottom:12px">«отложи 200 на отпуск» голосом · 120 тестеров</div>
+            <button style="width:100%;background:#c4f048;color:#1a2a00;border:none;padding:10px;border-radius:10px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">получить бейдж labs →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div>mono.by · 2026 · минск · belarus</div>
+  <div style="display:flex;gap:24px">
+    <a href="#">licenses</a>
+    <a href="#">privacy</a>
+    <a href="#">community guidelines</a>
+    <a href="#">status</a>
+  </div>
+  <div>made not-for-everyone.</div>
+</footer>
+
+</body>
+</html>

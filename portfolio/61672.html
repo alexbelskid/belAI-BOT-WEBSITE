@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>ИИ-помощник в работе руководителя</title>
+<style>
+:root {
+  --canvas:#010102; --panel:#0f1011; --lift:#141516; --hover:#191a1b;
+  --rule:#23252a; --rule-strong:#34343a; --ink:#f7f8f8; --muted:#d0d6e0;
+  --subtle:#8a8f98; --primary:#5e6ad2; --accent:#a5afff; --focus:#828fff;
+  --display:"SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --text:"SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --edge:clamp(24px,5.6vw,96px);
+  --gap:clamp(16px,3.2vw,48px);
+  --body:clamp(20px,2.2vw,32px);
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+html {-webkit-font-smoothing:antialiased}
+body {margin:0;background:var(--canvas);color:var(--ink);font:400 16px/1.45 var(--text)}
+.shell {min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
+.shell:fullscreen {width:100%;height:100%;overflow:auto;background:var(--canvas)}
+.top,.controls {padding:8px var(--edge);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top {border-bottom:1px solid var(--rule);min-height:56px}
+.controls {border-top:1px solid var(--rule);min-height:64px}
+.top strong {font-weight:500}
+.caption,.step,.context {color:var(--subtle);font-size:15px;line-height:1.4}
+.step {font-variant-numeric:tabular-nums}
+.nav {display:flex;gap:8px;align-items:center}
+button,select {
+  border:1px solid var(--rule-strong);background:var(--panel);color:var(--ink);border-radius:8px;
+  font:500 14px/1.2 var(--text);min-height:44px;padding:8px 12px;
+  transition:background-color 140ms ease,border-color 140ms ease,transform 140ms ease;
+}
+button:enabled:hover,select:hover {background:var(--hover)}
+button:enabled:active {transform:scale(.96)}
+button:disabled {color:var(--subtle);opacity:.6}
+button.primary {background:var(--primary);border-color:var(--primary);color:#fff}
+button.primary:enabled:hover {background:var(--focus);border-color:var(--focus);color:var(--canvas)}
+button:focus-visible,select:focus-visible {outline:2px solid var(--focus);outline-offset:3px}
+select {max-width:min(34vw,380px)}
+main {display:grid;align-items:center;min-width:0}
+.slide {max-width:1440px;width:100%;margin:0 auto;padding:clamp(24px,4vw,64px) var(--edge);min-width:0}
+.slide:focus {outline:none}
+.slide h1,.slide h2,.slide h3 {font-family:var(--display);text-wrap:balance;margin:0;font-weight:600}
+.slide h1 {font-size:clamp(44px,6vw,80px);line-height:1.05;letter-spacing:-.038em}
+.slide h2 {font-size:clamp(36px,4.4vw,64px);line-height:1.1;letter-spacing:-.032em}
+.slide h3 {font-size:clamp(22px,2.2vw,32px);line-height:1.2;letter-spacing:-.02em}
+.slide p,.slide li {text-wrap:pretty}
+.slide p {margin:0}
+.context {display:block;margin:0 0 12px}
+.context.accent,.accent {color:var(--accent)}
+.head {margin-bottom:clamp(20px,3vw,40px)}
+.lead {font-size:var(--body);line-height:1.35;color:var(--muted);max-width:39ch}
+.hero,.split {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gap);align-items:center}
+.hero .lead {margin-top:24px}
+.split .lead {margin-top:16px}
+.panel {padding:clamp(16px,2.4vw,32px);border:1px solid var(--rule);border-radius:16px;background:var(--panel);min-width:0}
+.panel + .panel {margin-top:12px}
+.sheet {background:var(--panel);border:1px solid var(--rule-strong);border-radius:16px;overflow:hidden}
+.sheet header,.sheet footer {padding:12px 20px;font-size:15px;background:var(--lift);color:var(--muted)}
+.sheet header {border-bottom:1px solid var(--rule)}
+.sheet footer {border-top:1px solid var(--rule)}
+.sheet dl {margin:0;padding:8px 20px 12px}
+.sheet dl div {padding:12px 0;border-bottom:1px solid var(--rule)}
+.sheet dl div:last-child {border:0}
+.sheet dt {font-size:15px;color:var(--subtle)}
+.sheet dd {font-size:clamp(20px,2vw,28px);margin:4px 0 0;line-height:1.25;text-wrap:pretty}
+.rows {border-top:1px solid var(--rule-strong)}
+.row {display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.3fr);gap:24px;align-items:baseline;padding:clamp(12px,1.8vw,24px) 0;border-bottom:1px solid var(--rule)}
+.row p {font-size:var(--body);color:var(--muted);line-height:1.3}
+.rows.questions .row {grid-template-columns:1fr}
+.questions .row p {color:var(--ink)}
+.scale {display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:24px;color:var(--muted)}
+.scale b {display:grid;place-items:center;min-width:32px;min-height:32px;border:1px solid var(--rule-strong);border-radius:6px;font-weight:500;font-variant-numeric:tabular-nums}
+.pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.pair .panel {margin:0}
+.figure {font:600 clamp(40px,6vw,80px)/1.05 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.panel .figure {margin:12px 0}
+.panel .lead {margin-top:8px}
+.output {border-top:1px solid var(--rule-strong);margin-top:24px;padding-top:16px;color:var(--muted);font-size:var(--body);line-height:1.3}
+.quote {font-size:var(--body);color:var(--ink);line-height:1.35;margin:0}
+.quote + .quote {margin-top:16px}
+.mark {background:transparent;color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.list {margin:16px 0 0;padding-left:1.15em;font-size:var(--body);line-height:1.35}
+.list li + li {margin-top:12px}
+.clock {text-align:center}
+.clock .figure {display:block;font-size:clamp(76px,14vw,180px);margin:8px 0 24px}
+.clock .nav {justify-content:center}
+.source-stack {display:grid;gap:12px}
+.source-stack .panel {margin:0}
+.source-stack p {font-size:var(--body);line-height:1.25;margin-top:4px}
+.status-row {display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1.4fr);gap:16px;align-items:baseline;padding:clamp(12px,1.6vw,24px) 0;border-bottom:1px solid var(--rule)}
+.status-row p {font-size:clamp(19px,1.9vw,27px);color:var(--muted);line-height:1.3}
+.status-mark {display:inline-block;width:12px;height:12px;border:1px solid var(--subtle);border-radius:3px}
+.status-row:first-child .status-mark {background:var(--primary);border-color:var(--primary)}
+.status-row:nth-child(2) .status-mark {border-color:var(--accent)}
+.status-row:nth-child(3) .status-mark {background:var(--subtle);border-color:var(--subtle)}
+.last {max-width:1440px}
+.last .lead {margin-top:24px}
+.sr {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:720px) {
+  :root {--edge:20px;--gap:20px;--body:20px}
+  .shell {grid-template-rows:auto minmax(0,1fr) auto;height:100dvh}
+  main {display:block;overflow:auto}
+  .slide {padding-block:28px}
+  .hero,.split,.pair {grid-template-columns:1fr}
+  .slide h1 {font-size:clamp(38px,10vw,56px);letter-spacing:-.035em}
+  .slide h2 {font-size:clamp(32px,8vw,44px)}
+  .row {grid-template-columns:1fr;gap:6px}
+  .status-row {grid-template-columns:16px 1fr;gap:6px 12px}
+  .status-row p {grid-column:2}
+  .controls {flex-wrap:wrap}
+  .controls select {width:100%;max-width:none}
+  .nav {margin-left:auto}
+  .top strong {font-size:14px}
+  .controls .nav button {padding:8px 10px}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="shell" id="shell">
+  <header class="top">
+    <strong>ИИ-помощник в работе руководителя</strong>
+    <span class="step" id="position" aria-hidden="true">01 / 15</span>
+  </header>
+  <main id="stage" aria-label="Слайды тренинга">
+    <section class="slide" id="s01" aria-labelledby="t01" tabindex="-1">
+      <div class="hero">
+        <div>
+          <span class="context accent">Корпоративный тренинг</span>
+          <h1 id="t01">ИИ-помощник <br>в работе <br>руководителя</h1>
+          <p class="lead">Проверим на вашей задаче, какую часть работы можно поручить помощнику.</p>
+        </div>
+        <article class="sheet" aria-label="Пример карточки допуска">
+          <header>Допуск к задаче <span class="accent">/ пример</span></header>
+          <dl>
+            <div><dt>Что поручаю</dt><dd>Собрать поручения из протокола</dd></div>
+            <div><dt>Что проверяю</dt><dd>Ответственные и сроки по исходнику</dd></div>
+            <div><dt>Что решаю сам</dt><dd>Кому отправить итог и что утвердить</dd></div>
+          </dl>
+          <footer>Рабочие пробы и проверка коллегой</footer>
+        </article>
+      </div>
+    </section>
+
+    <section class="slide" id="s02" aria-labelledby="t02" tabindex="-1" hidden>
+      <header class="head"><span class="context">Первая встреча · Лист 01</span><h2 id="t02">Первый замер</h2></header>
+      <div class="rows questions">
+        <div class="row"><p>Я уверен, что могу поставить задачу ИИ и проверить результат.</p></div>
+        <div class="row"><p>Я тревожусь, что ИИ может заменить мою работу.</p></div>
+      </div>
+      <div class="scale" aria-label="Шкала от 1 до 5"><span>Совсем нет</span><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><span>Очень сильно</span></div>
+      <p class="caption" style="margin-top:16px">Отметьте две оценки в тетради. Ответы можно оставить при себе.</p>
+    </section>
+
+    <section class="slide" id="s03" aria-labelledby="t03" tabindex="-1" hidden>
+      <header class="head"><span class="context">Лист 01</span><h2 id="t03">Карта рабочей недели</h2></header>
+      <div class="rows">
+        <div class="row"><h3>Найдите рутину</h3><p>Вспомните три дела, которые повторяются и отнимают время.</p></div>
+        <div class="row"><h3>Выберите одно</h3><p>Возьмите задачу, которую сможете повторить несколько раз за неделю.</p></div>
+        <div class="row"><h3>Разделите работу</h3><p>Что помощник подготовит и что вы решите сами?</p></div>
+      </div>
+    </section>
+
+    <section class="slide" id="s04" aria-labelledby="t04" tabindex="-1" hidden>
+      <header class="head"><span class="context">Упражнение 1 · Листы 03 и 04</span><h2 id="t04">Два коротких протокола</h2></header>
+      <div class="pair">
+        <article class="panel"><span class="context">А1 · Планёрка</span><h3>Привычный способ</h3><div class="figure">7 мин</div></article>
+        <article class="panel"><span class="context accent">А2 · Встреча по запуску</span><h3>С ИИ и сверкой</h3><div class="figure">7 мин</div></article>
+      </div>
+      <div class="output">Результат каждого раунда — четыре поручения и два открытых вопроса.</div>
+    </section>
+
+    <section class="slide" id="s05" aria-labelledby="t05" tabindex="-1" hidden>
+      <div class="split">
+        <div><span class="context">Упражнение 1 · Сверка А2</span><h2 id="t05">Что сказано в протоколе?</h2>
+          <ol class="list"><li>Найдите действие в исходной реплике.</li><li>Проверьте человека и срок.</li><li>Исправьте поручение и правило для помощника.</li></ol>
+        </div>
+        <article class="sheet">
+          <header>Одна строка из учебного черновика</header>
+          <dl>
+            <div><dt>Черновик</dt><dd>Лена <mark class="mark">публикует</mark> сообщение сегодня в 17:30.</dd></div>
+            <div><dt>Протокол · реплика 4</dt><dd>«Подготовь черновик сообщения… Публикацию пока не согласовывали».</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <section class="slide clock" id="s06" aria-labelledby="t06" tabindex="-1" hidden>
+      <span class="context">Таймер на 10 минут</span><h2 id="t06">Перерыв</h2>
+      <time class="figure" id="clock" aria-label="Осталось 10 минут">10:00</time>
+      <div class="nav"><button class="primary" type="button" id="timer-toggle">Запустить</button><button type="button" id="timer-reset">Сбросить</button></div>
+      <p class="sr" id="timer-status" role="status"></p>
+    </section>
+
+    <section class="slide" id="s07" aria-labelledby="t07" tabindex="-1" hidden>
+      <div class="split">
+        <div><span class="context">Упражнение 2 · Лист 05</span><h2 id="t07">Записка о продажах</h2>
+          <ol class="list"><li>Сравните одинаковые даты.</li><li>Пересчитайте заказы без нового канала.</li><li>Назовите данные, нужные для решения о скидке.</li></ol>
+        </div>
+        <article class="sheet">
+          <header>Письмо руководителя продаж</header>
+          <dl>
+            <div><dt>Вывод в письме</dt><dd>«Продажи за май упали на 30%».</dd></div>
+            <div><dt>Сводка заказов</dt><dd>Апрель закрыт. За май есть данные за первые 12 дней.</dd></div>
+          </dl>
+          <footer>Цифры и разбивка по каналам в листе 05</footer>
+        </article>
+      </div>
+    </section>
+
+    <section class="slide" id="s08" aria-labelledby="t08" tabindex="-1" hidden>
+      <div class="split">
+        <div><span class="context">Личная практика · Лист 02</span><h2 id="t08">Ваша задача</h2><p class="lead">Возьмите разрешённый пример. Попросите ИИ подготовить результат, а затем проверьте его по исходнику.</p></div>
+        <article class="sheet"><header>Карточка делегирования</header><dl>
+          <div><dt>Что поручаю</dt><dd>Какой черновик мне нужен?</dd></div>
+          <div><dt>Что проверяю</dt><dd>По каким материалам я его сверю?</dd></div>
+          <div><dt>Что решаю сам</dt><dd>Какое действие остаётся за мной?</dd></div>
+        </dl><footer>Сохраните инструкцию для следующей попытки</footer></article>
+      </div>
+    </section>
+
+    <section class="slide" id="s09" aria-labelledby="t09" tabindex="-1" hidden>
+      <header class="head"><span class="context">Между встречами · Лист 07</span><h2 id="t09">Неделя применения</h2></header>
+      <div class="rows">
+        <div class="row"><h3>Обычный способ</h3><p>Засеките один привычный проход от начала до готового результата.</p></div>
+        <div class="row"><h3>Две пробы с ИИ</h3><p>Выберите задачи похожего объёма. Включите подготовку, проверку и правки.</p></div>
+        <div class="row"><h3>Запись в журнале</h3><p>Отметьте, годится ли результат и что пришлось переделать.</p></div>
+      </div>
+    </section>
+
+    <section class="slide" id="s10" aria-labelledby="t10" tabindex="-1" hidden>
+      <header class="head"><span class="context">Вторая встреча · Лист 07</span><h2 id="t10">Что получилось на работе?</h2></header>
+      <div class="rows questions">
+        <div class="row"><p>Где ИИ действительно сократил время?</p></div>
+        <div class="row"><p>Что пришлось перепроверить или переделать?</p></div>
+        <div class="row"><p>Какую строчку в инструкции вы измените?</p></div>
+      </div>
+    </section>
+
+    <section class="slide" id="s11" aria-labelledby="t11" tabindex="-1" hidden>
+      <header class="head"><span class="context">Упражнение 3 · Лист 06</span><h2 id="t11">Решение по поставке</h2></header>
+      <div class="pair">
+        <article class="panel"><span class="context">Поставщик А · источник 2</span><h3>Среда, 16:00</h3><p class="lead">40 комплектов по 85 BYN</p></article>
+        <article class="panel"><span class="context">Поставщик Б · источник 3</span><h3>Четверг, 09:00</h3><p class="lead">40 комплектов по 95 BYN</p></article>
+      </div>
+      <div class="output">Сравните стоимость и время готовности. Запишите рекомендацию, её условия и кто согласует заказ.</div>
+    </section>
+
+    <section class="slide" id="s12" aria-labelledby="t12" tabindex="-1" hidden>
+      <div class="split">
+        <div><span class="context accent">Упражнение 3 · Отдельный лист С2</span><h2 id="t12">Пришли новые данные</h2><p class="lead">Обновите расчёт и рекомендацию. Проверьте, чьё согласование теперь нужно.</p></div>
+        <div class="source-stack">
+          <article class="panel"><span class="context">Источник 5 · Пересчёт</span><h3>10 годных комплектов</h3><p>Ещё 10 на контроле качества.</p></article>
+          <article class="panel"><span class="context">Источник 6 · Уточнение от А</span><h3>До 50 комплектов по 85 BYN</h3><p>Подтвердить до 12:00 вторника.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="s13" aria-labelledby="t13" tabindex="-1" hidden>
+      <header class="head"><span class="context">Работа в парах · Лист 08</span><h2 id="t13">Коллега повторяет задачу</h2></header>
+      <div class="rows">
+        <div class="row"><h3>Автор</h3><p>Передаёт карточку делегирования и разрешённый новый пример.</p></div>
+        <div class="row"><h3>Коллега</h3><p>Пробует сценарий без устных подсказок и отмечает, где инструкция не помогла.</p></div>
+        <div class="row"><h3>Оба</h3><p>Сверяют результат с требованиями, обсуждают правки и меняются ролями.</p></div>
+      </div>
+    </section>
+
+    <section class="slide" id="s14" aria-labelledby="t14" tabindex="-1" hidden>
+      <header class="head"><span class="context">Итоговая карточка</span><h2 id="t14">Допуск к задаче</h2></header>
+      <div class="rows">
+        <div class="status-row"><span class="status-mark" aria-hidden="true"></span><h3>Готово к применению</h3><p>Две рабочие пробы прошли сверку, а коллега повторил задачу по инструкции.</p></div>
+        <div class="status-row"><span class="status-mark" aria-hidden="true"></span><h3>Требует доработки</h3><p>Нужна ещё одна проба, правка инструкции или проверка, что ИИ экономит усилия.</p></div>
+        <div class="status-row"><span class="status-mark" aria-hidden="true"></span><h3>Остаётся у человека</h3><p>Для задачи нужны решение или доступ, которые нельзя передать помощнику.</p></div>
+      </div>
+    </section>
+
+    <section class="slide last" id="s15" aria-labelledby="t15" tabindex="-1" hidden>
+      <span class="context">Завершение · Лист 08</span><h2 id="t15">Когда попробуете снова?</h2>
+      <p class="lead">Повторите две оценки в тетради. Запишите, какую часть работы поручите помощнику в следующий раз и когда это сделаете.</p>
+    </section>
+  </main>
+  <footer class="controls">
+    <select id="jump" aria-label="Перейти к слайду"></select>
+    <div class="nav" aria-label="Управление презентацией">
+      <button type="button" id="fullscreen">На весь экран</button>
+      <button type="button" id="previous" aria-label="Предыдущий слайд">←</button>
+      <button type="button" id="next" class="primary" aria-label="Следующий слайд">→</button>
+    </div>
+  </footer>
+  <p id="announcement" class="sr" role="status"></p>
+</div>
+<script>
+const slides = [...document.querySelectorAll(".slide")];
+const stage = document.querySelector("#stage");
+const jump = document.querySelector("#jump");
+const previous = document.querySelector("#previous");
+const next = document.querySelector("#next");
+const position = document.querySelector("#position");
+const announcement = document.querySelector("#announcement");
+const shell = document.querySelector("#shell");
+const fullscreen = document.querySelector("#fullscreen");
+const format = value => String(value).padStart(2, "0");
+let current = -1;
+
+for (const [index, slide] of slides.entries()) {
+  const title = slide.querySelector("h1,h2").textContent.replace(/\s+/g, " ").trim();
+  jump.add(new Option(format(index + 1) + "  " + title, index));
+}
+
+function show(index) {
+  const target = Math.max(0, Math.min(slides.length - 1, index));
+  if (current === target) return;
+  if (current !== -1) {
+    if (slides[current].contains(document.activeElement)) stage.focus({preventScroll:true});
+    slides[current].hidden = true;
+    if (current === 5) resetTimer();
+  }
+  current = target;
+  slides[current].hidden = false;
+  stage.scrollTop = 0;
+  window.scrollTo(0, 0);
+  jump.value = current;
+  previous.disabled = current === 0;
+  next.disabled = current === slides.length - 1;
+  position.textContent = format(current + 1) + " / " + slides.length;
+  announcement.textContent = jump.options[current].textContent;
+}
+
+stage.tabIndex = -1;
+previous.addEventListener("click", () => show(current - 1));
+next.addEventListener("click", () => show(current + 1));
+jump.addEventListener("change", () => show(Number(jump.value)));
+document.addEventListener("keydown", event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest("select,input,textarea,[contenteditable]")) return;
+  const destinations = {ArrowRight:current + 1,PageDown:current + 1,ArrowLeft:current - 1,PageUp:current - 1,Home:0,End:slides.length - 1};
+  if (!Object.hasOwn(destinations,event.key)) return;
+  event.preventDefault();
+  show(destinations[event.key]);
+});
+
+if (!document.fullscreenEnabled || !shell.requestFullscreen) fullscreen.hidden = true;
+fullscreen.addEventListener("click", async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await shell.requestFullscreen();
+  } catch {
+    announcement.textContent = "Браузер не открыл полноэкранный режим.";
+  }
+});
+document.addEventListener("fullscreenchange", () => {
+  fullscreen.textContent = document.fullscreenElement ? "Выйти из режима" : "На весь экран";
+});
+
+const clock = document.querySelector("#clock");
+const timerToggle = document.querySelector("#timer-toggle");
+const timerReset = document.querySelector("#timer-reset");
+const timerStatus = document.querySelector("#timer-status");
+let remaining = 600000;
+let deadline = 0;
+let ticker = null;
+
+function paintTimer() {
+  const seconds = Math.ceil(remaining / 1000);
+  clock.textContent = format(Math.floor(seconds / 60)) + ":" + format(seconds % 60);
+  clock.setAttribute("aria-label","Осталось " + Math.floor(seconds / 60) + " мин " + seconds % 60 + " сек");
+}
+function pauseTimer() {
+  if (ticker !== null) {
+    clearInterval(ticker);
+    ticker = null;
+    remaining = Math.max(0, deadline - Date.now());
+  }
+  paintTimer();
+  timerToggle.textContent = remaining === 600000 ? "Запустить" : remaining === 0 ? "Повторить" : "Продолжить";
+}
+function resetTimer() {
+  pauseTimer();
+  remaining = 600000;
+  pauseTimer();
+  timerStatus.textContent = "";
+}
+timerToggle.addEventListener("click", () => {
+  if (ticker !== null) { pauseTimer(); return; }
+  if (remaining === 0) resetTimer();
+  deadline = Date.now() + remaining;
+  timerToggle.textContent = "Пауза";
+  ticker = setInterval(() => {
+    remaining = Math.max(0, deadline - Date.now());
+    paintTimer();
+    if (remaining === 0) {
+      pauseTimer();
+      timerStatus.textContent = "Перерыв закончился.";
+    }
+  }, 200);
+});
+timerReset.addEventListener("click", resetTimer);
+show(0);
+</script>
+</body>
+</html>

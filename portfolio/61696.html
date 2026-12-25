@@ -1,0 +1,96 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ИИ-помощник в работе руководителя</title><style>
+:root {color-scheme:dark;--bg:#010102;--panel:#0f1011;--raised:#141516;--rule:#23252a;--line:#34343a;--ink:#f7f8f8;--muted:#d0d6e0;--accent:#a5afff;--primary:#5e6ad2;--body:clamp(20px,2.25vw,32px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--body)/1.36 "SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.slide{width:min(100%,1440px);min-height:100vh;min-height:100dvh;margin:auto;padding:clamp(24px,6vw,96px);display:grid;align-content:center;gap:clamp(16px,2.4vw,36px);outline:0}
+h1,h2,p,blockquote,dl,dd{margin:0}
+h1,h2{font-family:"SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-weight:600;line-height:1.07;letter-spacing:-.04em;text-wrap:balance}
+h1{font-size:clamp(50px,6.2vw,88px)}
+h2{font-size:clamp(38px,5.2vw,74px)}
+p,dd,blockquote{text-wrap:pretty}
+.lead{color:var(--muted);max-width:42ch;line-height:1.38}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,76px);align-items:center}
+.split .lead{margin-top:24px}
+.data-slide{padding-block:clamp(24px,3.2vw,48px);gap:clamp(16px,1.9vw,28px)}
+.clock{border-top:1px solid var(--line)}
+.clock div{padding:14px 0;border-bottom:1px solid var(--rule);display:flex;gap:16px;justify-content:space-between;align-items:baseline}
+.clock span{font-size:clamp(15px,1.7vw,24px);color:var(--muted)}
+.clock strong,.equation strong{font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.clock strong{font-size:clamp(28px,4.6vw,64px)}
+.clock .focus strong{color:var(--accent)}
+.sheet{border:1px solid var(--rule);border-radius:16px;background:var(--panel);overflow:hidden}
+.sheet div{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,2.3fr);gap:24px;padding:clamp(14px,1.8vw,26px);align-items:baseline}
+.sheet div + div{border-top:1px solid var(--rule)}
+.sheet dt{font-weight:500;color:var(--accent);font-size:clamp(15px,1.65vw,24px)}
+.sheet dd{font-size:clamp(19px,2.1vw,30px);line-height:1.27}
+.split .sheet div{display:block}
+.split .sheet dd{margin-top:6px}
+blockquote{background:var(--panel);border-left:3px solid var(--primary);padding:14px 20px;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;font-weight:400}
+thead th{color:var(--muted);font-size:clamp(14px,1.5vw,21px)}
+tbody tr:last-child th,tbody tr:last-child td{font-weight:600}
+.equation{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:20px 0}
+.equation div{padding:0 12px}
+.equation div+div{border-left:1px solid var(--rule)}
+.equation strong{display:block;font-size:clamp(36px,6vw,86px)}
+.equation span{font-size:clamp(14px,1.65vw,24px);color:var(--muted)}
+.equation .total strong{color:var(--accent)}
+@media(max-width:720px){
+  .slide{min-height:100dvh;padding:24px;align-content:start}
+  .split{grid-template-columns:1fr;gap:24px}
+  .split .lead{margin-top:14px}
+  h1{font-size:clamp(43px,12vw,64px)}
+  .sheet div{grid-template-columns:1fr;gap:5px}
+  th,td{padding:8px 5px;font-size:clamp(14px,4vw,20px)}
+  .equation{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .equation .total{grid-column:1 / -1;border-left:0;border-top:1px solid var(--rule);padding-top:12px}
+}
+@media print{
+  :root{--bg:#fff;--ink:#111;--muted:#333;--panel:#fafafa;--rule:#ccc;--line:#aaa;--accent:#334292;color-scheme:light}
+  .slide,.slide[hidden]{display:grid!important;min-height:auto;break-after:page;padding:10mm}
+}
+</style></head><body><main><section class="slide cover" aria-label="До комитета 20 минут" tabindex="-1"><div class="split"><div><h1>До комитета<br>20 минут</h1><p class="lead">Вы руководите операциями. На столе письмо из продаж и отчёт по задержкам. В 09:00 от вас ждут записку с предложением.</p></div><div><div class="clock"><div><span>Письмо из продаж</span><strong>08:32</strong></div><div><span>Сводка операций</span><strong>08:35</strong></div><div class="focus"><span>Комитет</span><strong>09:00</strong></div></div></div></div></section>
+<section class="slide data-slide" aria-label="Продажи предлагают скидку" tabindex="-1" hidden><h2>Продажи предлагают скидку</h2><blockquote>«Задержек стало больше. Думаю, виноват курьер. Предлагаю сегодня дать скидку 10% всем, кто пожаловался».</blockquote><table><thead><tr><th scope="col">Канал</th><th scope="col">Неделя 1</th><th scope="col">Неделя 2</th></tr></thead><tbody><tr><th scope="row">Курьер</th><td>60 из 600</td><td>63 из 630</td></tr><tr><th scope="row">Пункты выдачи</th><td>20 из 400</td><td>42 из 420</td></tr><tr><th scope="row">Всего</th><td>80 из 1 000</td><td>105 из 1 050</td></tr></tbody></table><p class="lead">Два завершённых семидневных периода. Какой вывод вы готовы сделать по этим данным?</p></section>
+<section class="slide " aria-label="Поручение помощнику" tabindex="-1" hidden><div class="split"><div><h2>Поручение помощнику</h2><p class="lead">Сначала напишите свою версию. Затем добавьте одно правило, которое поможет вам проверить ответ.</p></div><div><dl class="sheet"><div><dt>Кому и что нужно</dt><dd>Четыре строки для операционного комитета.</dd></div><div><dt>Что считать</dt><dd>Долю задержек по двум неделям и по каждому каналу.</dd></div><div><dt>Как проверить</dt><dd>Показать расчёты по материалам [1]–[3]. Отдельно назвать пробелы в данных.</dd></div></dl></div></div></section>
+<section class="slide " aria-label="Где ошибся помощник?" tabindex="-1" hidden><h2>Где ошибся помощник?</h2><dl class="sheet"><div><dt>Строка 1</dt><dd>Доля задержек выросла с 8% до 10%, то есть на 25 процентных пунктов.</dd></div><div><dt>Строка 2</dt><dd>Причина роста — курьерская доставка. Нужно выдать скидку 10% всем, кто пожаловался.</dd></div><div><dt>Строка 3</dt><dd>Скидку можно утвердить у операционного директора и сразу разослать клиентам.</dd></div></dl><p class="lead">Найдите в источниках опору для каждой строки. Запишите правку.</p></section>
+<section class="slide " aria-label="Что можно сказать комитету" tabindex="-1" hidden><h2>Что можно сказать комитету</h2><dl class="sheet"><div><dt>Что случилось</dt><dd>8% → 10%, рост на 2 процентных пункта. Пункты выдачи: 5% → 10%. У курьера 10% в обе недели. [2]</dd></div><div><dt>Чего не знаем</dt><dd>Причина задержек и общая стоимость скидок пока неизвестны. [1], [2]</dd></div><div><dt>Следующий шаг</dt><dd>Операции сверяют список задержек и выясняют причины.</dd></div><div><dt>Согласование</dt><dd>Сумму выше 3 000 BYN согласует финансовый директор. Рассылку утверждает коммерческий директор. [3]</dd></div></dl></section>
+<section class="slide " aria-label="Какую работу вы повторите на неделе?" tabindex="-1" hidden><div class="split"><div><h2>Какую работу вы повторите на неделе?</h2><p class="lead">Выберите одну задачу. Опишите результат, который вы готовы принять, и решение, которое оставите за собой.</p></div><div><dl class="sheet"><div><dt>Рабочий пример</dt><dd>По пятницам собираю поручения из протокола.</dd></div><div><dt>Помощник</dt><dd>Составляет список действий, ответственных и сроков.</dd></div><div><dt>Я</dt><dd>Сверяю сроки и решаю, кому отправить итог.</dd></div></dl></div></div></section>
+<section class="slide " aria-label="Время до готового результата" tabindex="-1" hidden><h2>Время до готового результата</h2><div class="equation"><div><strong>4</strong><span>Подготовка</span></div><div><strong>3</strong><span>Ответ ИИ</span></div><div><strong>4</strong><span>Сверка</span></div><div><strong>2</strong><span>Правки</span></div><div class="total"><strong>13</strong><span>Минут всего</span></div></div><p class="lead">Учебный пример. В журнале запишите один обычный замер и две рабочие пробы с ИИ. Укажите, годится ли каждый результат.</p></section>
+<section class="slide " aria-label="В отчёте нашли ошибку" tabindex="-1" hidden><div class="split"><div><h2>В отчёте нашли ошибку</h2><p class="lead">Обновите записку для комитета. Что изменилось в расчёте? Кто теперь должен согласовать предложение?</p></div><div><dl class="sheet"><div><dt>Операции · [4]</dt><dd>6 из 42 заказов в пунктах выдачи были выданы вовремя.</dd></div><div><dt>Финансы · [5]</dt><dd>Скидка по текущему списку обойдётся в 3 600 BYN. Список ещё не сверили.</dd></div></dl></div></div></section>
+<section class="slide " aria-label="Записка после сверки" tabindex="-1" hidden><h2>Записка после сверки</h2><dl class="sheet"><div><dt>99 из 1 050</dt><dd>Доля задержек около 9,4% против 8,0%. [2], [4]</dd></div><div><dt>36 из 420</dt><dd>Доля в пунктах выдачи около 8,6%. Причину оставшихся задержек ещё нужно выяснить. [4]</dd></div><div><dt>3 600 BYN</dt><dd>Сначала сверяем список. Скидку на эту сумму согласует финансовый директор. Рассылку утверждает коммерческий директор. [3], [5]</dd></div></dl></section>
+<section class="slide " aria-label="Коллега открывает чистый чат" tabindex="-1" hidden><div class="split"><div><h2>Коллега открывает чистый чат</h2><p class="lead">Передайте инструкцию и новый разрешённый пример. Пока коллега работает, записывайте, где ему понадобилась бы помощь.</p></div><div><dl class="sheet"><div><dt>Что передаёте</dt><dd>Поручение, материалы и признаки готового результата.</dd></div><div><dt>Что наблюдаете</dt><dd>Смог ли коллега собрать результат и сверить его по источнику?</dd></div><div><dt>Что меняете</dt><dd>Одну строку инструкции, на которой коллега остановился.</dd></div></dl></div></div></section>
+<section class="slide " aria-label="Решение по своей задаче" tabindex="-1" hidden><h2>Решение по своей задаче</h2><dl class="sheet"><div><dt>Пользуюсь</dt><dd>Две рабочие пробы прошли сверку. Коллега повторил задачу по инструкции.</dd></div><div><dt>Дорабатываю</dt><dd>Нужна ещё одна рабочая проба, правка инструкции или новый замер.</dd></div><div><dt>Оставляю себе</dt><dd>Доступ или решение остаются у меня.</dd></div></dl><p class="lead">Запишите, какую часть работы поручите в следующий раз и когда.</p></section>
+</main><script>
+const pages = [...document.querySelectorAll(".slide")];
+let index = -1;
+function go(next) {
+  const target = Math.max(0, Math.min(pages.length - 1, next));
+  if (target === index) return;
+  if (index >= 0) pages[index].hidden = true;
+  index = target;
+  pages[index].hidden = false;
+  pages[index].focus({preventScroll:true});
+  window.scrollTo(0,0);
+  if (location.hash !== "#" + (index + 1)) history.replaceState(null,"","#" + (index + 1));
+}
+function fromHash() {
+  const raw = location.hash.slice(1);
+  go(/^[0-9]+$/.test(raw) ? Number(raw) - 1 : 0);
+}
+document.addEventListener("keydown", event => {
+  if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  const next = {ArrowRight:index + 1, PageDown:index + 1, ArrowLeft:index - 1, PageUp:index - 1, Home:0, End:pages.length - 1};
+  if (!Object.hasOwn(next,event.key)) return;
+  event.preventDefault();
+  go(next[event.key]);
+});
+document.addEventListener("click", event => {
+  if (event.detail === 0 || !event.target.closest(".slide") || String(getSelection()).trim()) return;
+  go(index + (event.clientX < innerWidth / 2 ? -1 : 1));
+});
+window.addEventListener("hashchange",fromHash);
+fromHash();
+</script></body></html>

@@ -1,0 +1,1 @@
+{"outputDirectory":"dist","rewrites":[{"source":"/storage/:id","destination":"https://belagent.com/assets/ab-atlas-82d0f7/:id"}]}
